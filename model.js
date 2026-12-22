@@ -13,10 +13,13 @@ function parca(geo, renk, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0
   g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   return g;
 }
-const TOP = new THREE.SphereGeometry(1, 16, 11), SIL = new THREE.CylinderGeometry(1, 1, 1, 20), KONI = new THREE.ConeGeometry(1, 1, 16);
-const top_ = (r, p, s, d) => parca(TOP, r, p, typeof s === 'number' ? [s, s, s] : s, d);
-const sil = (r, p, yc, h, d) => parca(SIL, r, p, [yc, h, yc], d);
-const kut = (r, p, [w, h, d], yv = .06, don) => parca(new THREE.RoundedBoxGeometry(w, h, d, 1, Math.min(yv, w / 2.1, h / 2.1, d / 2.1)), r, p, [1, 1, 1], don);
+// Küçük parçalar daha az üçgenle çizilir, telefonda fark edilmez
+const TOPLAR = [[6, 5], [10, 7], [14, 10]].map(a => new THREE.SphereGeometry(1, ...a)), SILLER = [6, 10, 18].map(n => new THREE.CylinderGeometry(1, 1, 1, n)), KONI = new THREE.ConeGeometry(1, 1, 12), SIL = SILLER[1];
+const boyuna = u => u < .07 ? 0 : u < .24 ? 1 : 2;
+const top_ = (r, p, s, d) => { const o = typeof s === 'number' ? [s, s, s] : s; return parca(TOPLAR[boyuna(Math.max(...o))], r, p, o, d); };
+const sil = (r, p, yc, h, d) => parca(SILLER[boyuna(yc)], r, p, [yc, h, yc], d);
+const KUTU = new THREE.BoxGeometry(1, 1, 1);
+const kut = (r, p, [w, h, d], yv = .06, don) => Math.min(w, h, d) < .1 || yv < .025 ? parca(KUTU, r, p, [w, h, d], don) : parca(new THREE.RoundedBoxGeometry(w, h, d, 1, Math.min(yv, w / 2.1, h / 2.1, d / 2.1)), r, p, [1, 1, 1], don);
 function birlestir(l, golge = true) { const m = new THREE.Mesh(THREE.mergeGeometries(l), MAT); m.castShadow = golge; m.receiveShadow = true; return m; }
 
 /* ---------- KARAKTERLER (yüzleri +z yönüne bakar) ---------- */
@@ -51,6 +54,7 @@ function karakter(o) {
   g.add(birlestir(l));
   g.bacak = [-1, 1].map(y => { const b = birlestir([sil(o.pantolon || '#4a4038', [0, -.14, 0], .11, .3), top_('#4b2d1c', [0, -.3, .05], [.13, .08, .19])]); b.position.set(y * .17, .38, 0); g.add(b); return b; });
   g.kol = [-1, 1].map(y => { const k = birlestir([top_(o.kol || o.govde, [0, -.09, 0], [.12, .18, .13]), sil(o.uzunKol ? o.govde : ten, [0, -.27, 0], .068, .22), top_(ten, [0, -.4, 0], .09)]); k.position.set(y * .43, 1.0, 0); k.rotation.z = y * .28; g.add(k); return k; });
+  for (const u of [...g.bacak, ...g.kol]) u.castShadow = false;   // gövdenin gölgesi yeter
   return g;
 }
 function penguen(marti) {
@@ -160,7 +164,7 @@ const kirliGeo = birlestir([sil('#f3ece0', [0, .02, 0], .2, .035), kut('#c98a3c'
 const copGeo = birlestir([top_('#fffdf6', [0, .07, 0], [.15, .08, .13]), kut('#f4f1ea', [.17, .03, .1], [.24, .03, .2], .01, [0, .5, .1]), sil('#d8402f', [-.19, .08, .06], .075, .2, [1.5, 0, .7]), top_('#9a7434', [.02, .015, -.12], [.2, .012, .12])]).geometry;
 const lekeGeo = birlestir([top_('#b98a4a', [0, .012, 0], [.36, .012, .26]), top_('#b98a4a', [.36, .012, .16], [.15, .01, .12]), top_('#b98a4a', [-.3, .012, -.18], [.12, .01, .1]), top_('#d9b47a', [-.06, .02, -.03], [.2, .01, .13])], false).geometry;
 const sacCopGeo = birlestir(Array.from({ length: 16 }, (_, i) => top_(['#4b2a17', '#20140f', '#8a5a30'][i % 3], [Math.cos(i * 2.4) * .06 * (i % 6), .025, Math.sin(i * 2.4) * .05 * (i % 6)], [.12, .02, .025], [0, i * 1.3, 0])), false).geometry;
-function esya(geo) { const m = new THREE.Mesh(geo, MAT); m.castShadow = true; return m; }
+function esya(geo) { return new THREE.Mesh(geo, MAT); }
 
 /* ---------- MOBİLYA ---------- */
 function masaYap(tur) {                            // 0 salon, 1 bahçe, 2 iskele, 3 okey, 4 kafe
