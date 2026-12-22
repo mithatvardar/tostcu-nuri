@@ -52,7 +52,7 @@ function karakter(o) {
   if (o.onluk) l.push(top_(o.onluk, [0, .72, .055], [.405, .41, .355]), kut(o.onluk, [0, 1.02, .32], [.36, .24, .05], .02, [-.3, 0, 0]));
   if (o.kravat) l.push(kut('#ffffff', [0, 1.0, .31], [.2, .24, .05], .02, [-.3, 0, 0]), kut(o.kravat, [0, .96, .35], [.07, .28, .04], .015, [-.2, 0, 0]));
   g.add(birlestir(l));
-  g.bacak = [-1, 1].map(y => { const b = birlestir([sil(o.pantolon || '#4a4038', [0, -.14, 0], .11, .3), top_('#4b2d1c', [0, -.3, .05], [.13, .08, .19])]); b.position.set(y * .17, .38, 0); g.add(b); return b; });
+  g.bacak = [-1, 1].map(y => { const b = birlestir([sil(o.pantolon || '#4a4038', [0, -.14, 0], .11, .3), top_(o.ayak || '#4b2d1c', [0, -.3, .05], [.13, .08, .19]), ...(o.cizme ? [sil(o.ayak, [0, -.17, 0], .125, .2)] : [])]); b.position.set(y * .17, .38, 0); g.add(b); return b; });
   g.kol = [-1, 1].map(y => { const k = birlestir([top_(o.kol || o.govde, [0, -.09, 0], [.12, .18, .13]), sil(o.uzunKol ? o.govde : ten, [0, -.27, 0], .068, .22), top_(ten, [0, -.4, 0], .09)]); k.position.set(y * .43, 1.0, 0); k.rotation.z = y * .28; g.add(k); return k; });
   for (const u of [...g.bacak, ...g.kol]) u.castShadow = false;   // gövdenin gölgesi yeter
   return g;
@@ -81,7 +81,44 @@ const KIYAFET = { cemal: ['#3f9d80', '#c9573e', '#4a78b5'], teyze: ['#7a55a8', '
 const DAYILAR = { dede: KISILER.dede, riza: { govde: '#4a5d6b', sac: '#a19b94', biyik: '#8b857e', kas: '#8b857e', uzunKol: 1, pantolon: '#3a3a40' }, kel: { govde: '#6b4b3a', biyik: '#2a1a12', kas: '#2a1a12', pantolon: '#43505c' }, hasan: { govde: '#6b7a4a', sapka: 'kasket', biyik: '#5a4030', kas: '#5a4030', uzunKol: 1 } };
 Object.assign(KIYAFET, { riza: ['#4a5d6b', '#7d5a42', '#59704f'], kel: ['#6b4b3a', '#3f6f8f', '#8a7a4a'], hasan: ['#6b7a4a', '#8a4a3a', '#4f5f80'] });
 const ORTU = ['#c4303c', '#e8c34a', '#f0eadf'];
-const nuriYap = () => karakter({ govde: '#ffffff', onluk: '#c98b1f', sapka: 'asci', biyik: '#1d120d' });
+// Nuri'nin dolabı. fiyat: parayla alınır, sube: o dükkân açılınca hediye, ikisi de yoksa baştan var.
+const cizgi = r => [.6, .78, .96].map(y => { const f = Math.sqrt(1 - ((y - .78) / .47) ** 2); return parca(SILLER[2], r, [0, y, 0], [.428 * f, .07, .378 * f]); });
+const siper = r => top_(r, [0, 1.7, .31], [.25, .035, .18]);
+const GIYSI = {
+  sapka: {
+    asci: { ad: 'Aşçı şapkası' }, yok: { ad: 'Şapkasız' },
+    kasket: { ad: 'Kasket', fiyat: 500, yap: () => [top_('#6d6255', [0, 1.75, 0], [.4, .15, .39]), siper('#5c5247')] },
+    bere: { ad: 'Bere', sube: 3, yap: () => [top_('#2f6b52', [.05, 1.79, -.03], [.42, .13, .41], [0, 0, -.14]), top_('#2f6b52', [.05, 1.93, -.03], .045)] },
+    hasir: { ad: 'Hasır şapka', sube: 2, yap: () => [sil('#e8c878', [0, 1.74, 0], .56, .04), sil('#e8c878', [0, 1.86, 0], .31, .22), sil('#c4303c', [0, 1.79, 0], .32, .07)] },
+    kaptan: { ad: 'Kaptan şapkası', fiyat: 8000, yap: () => [sil('#26324f', [0, 1.77, 0], .37, .1), top_('#ffffff', [0, 1.88, 0], [.43, .1, .43]), siper('#16233f'), top_('#ffd34d', [0, 1.8, .37], .06)] },
+    fotr: { ad: 'Fötr şapka', fiyat: 15000, yap: () => [sil('#2d2f38', [0, 1.74, 0], .5, .04), sil('#2d2f38', [0, 1.87, 0], .31, .24), sil('#a32622', [0, 1.79, 0], .32, .06)] },
+    tac: { ad: 'Altın taç', fiyat: 100000, yap: () => [sil('#ffc93f', [0, 1.81, 0], .33, .14), ...[0, 1, 2, 3, 4, 5].flatMap(i => { const a = i * Math.PI / 3 + Math.PI / 2; return [parca(KONI, '#ffc93f', [Math.cos(a) * .27, 1.96, Math.sin(a) * .27], [.09, .2, .09]), top_(i % 2 ? '#3f7fd0' : '#d23a30', [Math.cos(a) * .33, 1.82, Math.sin(a) * .33], .045)]; })] },
+  },
+  onluk: {
+    turuncu: { ad: 'Turuncu önlük', renk: '#c98b1f' }, yok: { ad: 'Önlüksüz' }, kirmizi: { ad: 'Kırmızı önlük', renk: '#c4302a', fiyat: 400 }, mavi: { ad: 'Balıkçı önlüğü', renk: '#2f6fa8', sube: 2 },
+    yesil: { ad: 'Barista önlüğü', renk: '#2f6b52', sube: 3 }, mor: { ad: 'Kuaför önlüğü', renk: '#8a3f7a', sube: 5 }, altin: { ad: 'Altın önlük', renk: '#f2b51d', fiyat: 60000 },
+  },
+  ust: {
+    beyaz: { ad: 'Beyaz gömlek', o: { govde: '#ffffff' } }, mavi: { ad: 'Mavi tişört', fiyat: 600, o: { govde: '#4a8fd0', pantolon: '#36517c' } }, cizgili: { ad: 'Çizgili tişört', sube: 2, o: { govde: '#ffffff', pantolon: '#36517c' }, yap: () => cizgi('#2f5fa8') },
+    siyah: { ad: 'Siyah tişört', sube: 3, o: { govde: '#33333b', pantolon: '#5a4632' } }, yelek: { ad: 'Kahveci yeleği', sube: 4, o: { govde: '#7a2a2a', kol: '#ffffff', pantolon: '#2b2b33' }, yap: () => [top_('#ffffff', [0, .98, .12], [.17, .22, .25]), ...[.62, .74].map(y => top_('#ffc93f', [0, y, .37], .025))] },
+    dar: { ad: 'Kuaför gömleği', sube: 5, o: { govde: '#26262b', uzunKol: 1, pantolon: '#26262b' } }, esofman: { ad: 'Eşofman', fiyat: 3000, o: { govde: '#c4303c', uzunKol: 1, pantolon: '#c4303c' }, yap: () => [kut('#ffffff', [0, .85, .37], [.035, .4, .04], .01, [-.12, 0, 0])] },
+    takim: { ad: 'Takım elbise', fiyat: 25000, o: { govde: '#2e384c', uzunKol: 1, kravat: '#c2342d', pantolon: '#2e384c' } },
+  },
+  ayak: {
+    kahve: { ad: 'Kahverengi', renk: '#4b2d1c' }, siyah: { ad: 'Siyah', renk: '#1d1d22', fiyat: 300 }, beyaz: { ad: 'Beyaz', renk: '#f7f7f7', fiyat: 1200 }, kirmizi: { ad: 'Kırmızı', renk: '#d23a30', fiyat: 5000 }, cizme: { ad: 'Sarı çizme', renk: '#f2c230', cizme: 1, sube: 2 }, altin: { ad: 'Altın', renk: '#ffc93f', fiyat: 40000 },
+  },
+};
+const GIYSI_TUR = ['sapka', 'onluk', 'ust', 'ayak'], ILK_GIYSI = { sapka: 'asci', onluk: 'turuncu', ust: 'beyaz', ayak: 'kahve' };
+const TAKIM = [
+  { ad: 'Tostçu', ...ILK_GIYSI }, { ad: 'Balıkçı', sube: 2, sapka: 'hasir', onluk: 'mavi', ust: 'cizgili', ayak: 'cizme' }, { ad: 'Barista', sube: 3, sapka: 'bere', onluk: 'yesil', ust: 'siyah', ayak: 'kahve' },
+  { ad: 'Kahveci', sube: 4, sapka: 'yok', onluk: 'yok', ust: 'yelek', ayak: 'kahve' }, { ad: 'Kuaför', sube: 5, sapka: 'yok', onluk: 'mor', ust: 'dar', ayak: 'kahve' }, { ad: 'Sporcu', sapka: 'yok', onluk: 'yok', ust: 'esofman', ayak: 'beyaz' },
+  { ad: 'Patron', sapka: 'fotr', onluk: 'yok', ust: 'takim', ayak: 'siyah' }, { ad: 'Kral', sapka: 'tac', onluk: 'altin', ust: 'takim', ayak: 'altin' },
+];
+const nuriYap = (g = ILK_GIYSI) => {
+  const s = GIYSI.sapka[g.sapka], u = GIYSI.ust[g.ust], a = GIYSI.ayak[g.ayak], sac = '#241510', ek = [...(u.yap ? u.yap() : []), ...(s.yap ? [top_(sac, [0, 1.5, -.08], [.365, .29, .3]), ...s.yap()] : [])];
+  const m = karakter({ ...u.o, onluk: GIYSI.onluk[g.onluk].renk, sapka: g.sapka === 'asci' ? 'asci' : '', sac: g.sapka === 'yok' ? sac : '', biyik: '#1d120d', ayak: a.renk, cizme: a.cizme });
+  if (ek.length) m.add(birlestir(ek)); return m;
+};
 const garsonYap = (onluk = '#a32622') => karakter({ govde: '#ffffff', onluk, sapka: 'garson', sac: '#35211a', pantolon: '#2b2b33' });
 const kasiyerYap = () => karakter({ govde: '#2f7d6b', kravat: '#f0c23c', sac: '#7a2f1c', topuz: 1, uzunKol: 1, pantolon: '#2b2b33' });
 const ustaYap = () => karakter({ govde: '#f3efe6', onluk: '#3f6f8f', sapka: 'asci', biyik: '#8a5a30', kas: '#8a5a30' });

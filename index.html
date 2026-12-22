@@ -23,7 +23,7 @@ body,button{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-se
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ust{position:fixed;top:max(12px,var(--ust));left:max(12px,var(--sol));right:max(12px,var(--sag));display:flex;gap:8px;align-items:center;pointer-events:none}
 .hap{background:#fff6e2;border-radius:24px;height:48px;padding:0 18px;display:flex;align-items:center;font-size:23px;box-shadow:0 4px 0 #c98a3a}
-#para{color:#2f7d32;font-variant-numeric:tabular-nums}
+#para{white-space:nowrap;color:#2f7d32;font-variant-numeric:tabular-nums}
 #ust button{pointer-events:auto;border:0;cursor:pointer;color:#4a2412;font-size:17px}
 #ust button:active,.kart button:active{transform:translateY(3px);box-shadow:0 1px 0 #c98a3a}
 .bos{flex:1}
@@ -68,6 +68,14 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 .basik .perde{padding:10px}.basik .kart{max-width:560px;padding:14px 18px}.basik .kart p{margin-top:6px;font-size:16px}
 .basik .kart .al{display:inline-grid;width:calc(50% - 6px);margin:8px 2px 0;padding:8px 12px;font-size:16px;vertical-align:top}.basik .al span{font-size:13px}
 .basik .kart button:not(.al):not(.sade){margin-top:12px;padding:10px 26px;font-size:20px}.basik #ipucu{max-width:calc(100% - 330px);bottom:calc(12px + var(--alt));font-size:16px;padding:8px 18px}
+#ust #profil{flex:none;width:52px;height:52px;padding:0;border:4px solid #fff6e2;border-radius:50%;overflow:hidden;background:#ffe2a0;box-shadow:0 4px 0 #c98a3a}#yuz{display:block;width:100%;height:100%}
+.profil{display:flex;gap:14px;text-align:left}.vit{flex:none;width:150px;text-align:center;color:#a32622;font-size:17px}.vit canvas{display:block;width:150px;height:231px;border-radius:18px;margin-bottom:6px}.sag{flex:1;min-width:0;display:flex;flex-direction:column}
+.sekler{display:flex;flex-wrap:wrap;gap:5px}.liste{height:250px;overflow-y:auto;margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;padding:2px 2px 6px;touch-action:pan-x pan-y}.liste>p{grid-column:1/-1}
+#kart .sek{margin:0;padding:7px 9px;font-size:14px;border-radius:12px;background:#f3dfb4;color:#4a2412;box-shadow:none}#kart .sek.secili{background:#a32622;color:#fff}
+#kart .liste .al{grid-column:1/-1;width:100%;margin:0;display:grid}
+#kart .gi{margin:0;padding:9px 11px;font-size:15px;text-align:left;border-radius:14px;background:#fff;color:#4a2412;box-shadow:0 3px 0 #dcc493;border:3px solid #fff}#kart .gi.secili{border-color:#d23a30}.gi b,.gi i{display:block;font-size:13px;font-style:normal;color:#7d5a42;margin-top:2px}.gi b{color:#2f7d32}
+.alt{display:flex;gap:8px;margin-top:8px}#kart .alt button{flex:1;margin:0;padding:10px 8px;font-size:17px}#kart #giy{background:#2f7d32;box-shadow:0 5px 0 #1c5220}#kart #giy:disabled{opacity:.5}
+.basik .liste{height:196px}.kart:has(.profil){max-width:600px}
 </style>
 </head>
 <body>
@@ -75,7 +83,7 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <canvas id="c"></canvas>
 <div id="yazilar"></div>
 <div id="kol"><i></i></div>
-<div id="ust"><div class="hap" id="para">0 ₺</div><div class="hap" id="saat"></div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
+<div id="ust"><button id="profil" aria-label="Nuri'nin profili"><canvas id="yuz" width="112" height="112"></canvas></button><div class="hap" id="para">0 ₺</div><div class="hap" id="saat"></div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
 <button class="hap" id="goz">Nuri'nin gözü</button>
 <div id="sol"><div class="hap" id="seviye"><i id="sevCubuk"></i><span id="sevAd"></span></div><div class="hap bilgi" id="zabitaHap"></div><div class="hap bilgi" id="paketHap"></div></div>
 <button id="harita" aria-label="Harita"></button>
@@ -85,8 +93,8 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <div class="perde" id="perde"><div class="kart" id="kart"></div></div>
 </div>
 <script src="lib/three.js"></script>
-<script src="model.js?v=16"></script>
-<script src="oyun.js?v=16"></script>
+<script src="model.js?v=17"></script>
+<script src="oyun.js?v=17"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => k.update()).catch(() => { });</script>
 </body>
 </html>
