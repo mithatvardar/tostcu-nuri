@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tostçu Nuri: Dükkânı Büyüt</title>
+<meta name="description" content="Tost yap, müşteriye koştur, mahalle büfesini iki şubeli dükkâna çevir.">
+<meta name="theme-color" content="#a32622">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tostçu Nuri">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="icon" href="simge-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#cfe3c0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body,button{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:900;color:#4a2412}
+:root{--ust:env(safe-area-inset-top);--sag:env(safe-area-inset-right);--alt:env(safe-area-inset-bottom);--sol:env(safe-area-inset-left)}
+.yan{--ust:env(safe-area-inset-right);--sag:env(safe-area-inset-bottom);--alt:env(safe-area-inset-left);--sol:env(safe-area-inset-top)}
+#oyun{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ust{position:fixed;top:max(12px,var(--ust));left:max(12px,var(--sol));right:max(12px,var(--sag));display:flex;gap:8px;align-items:center;pointer-events:none}
+.hap{background:#fff6e2;border-radius:24px;height:48px;padding:0 18px;display:flex;align-items:center;font-size:23px;box-shadow:0 4px 0 #c98a3a}
+#para{color:#2f7d32;font-variant-numeric:tabular-nums}
+#ust button{pointer-events:auto;border:0;cursor:pointer;color:#4a2412;font-size:17px}
+#ust button:active,.kart button:active{transform:translateY(3px);box-shadow:0 1px 0 #c98a3a}
+.bos{flex:1}
+#ipucu{position:fixed;left:50%;bottom:calc(26px + var(--alt));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#a32622;color:#fff;border-radius:18px;padding:11px 20px;font-size:18px;text-align:center;pointer-events:none;box-shadow:0 4px 0 #6d1613}
+#ipucu:empty{display:none}
+#sol{position:fixed;left:max(12px,var(--sol));top:calc(62px + max(12px,var(--ust)));display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+#seviye{position:relative;overflow:hidden;height:28px;min-width:104px;font-size:14px;justify-content:center;box-shadow:0 3px 0 #c98a3a}
+#sevCubuk{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffcf4d;transition:width .3s}#sevAd{position:relative}
+#sube{pointer-events:auto;height:36px;padding:0 14px;font-size:14px;border:0;cursor:pointer;background:#2468a8;color:#fff;box-shadow:0 4px 0 #163f68}
+#sube[hidden]{display:none}
+#goz{position:fixed;right:max(12px,var(--sag));top:calc(62px + max(12px,var(--ust)));height:36px;padding:0 14px;font-size:14px;border:0;cursor:pointer;color:#4a2412}
+#sube.acil{background:#d23a30;box-shadow:0 4px 0 #8d1f1a}
+#sol .bilgi{height:30px;padding:0 14px;font-size:14px;color:#fff;background:#b8600c;box-shadow:0 4px 0 #7a3f06}#sol #zabitaHap{background:#2f5fa8;box-shadow:0 4px 0 #1f3f78}
+#sol .bilgi:empty{display:none}
+#gecis{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2a140a;color:#ffd34d;font-size:27px;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .45s}
+#gecis.acik{opacity:1;pointer-events:auto}
+#yazilar{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#yazilar div{position:absolute;transform:translate(-50%,-50%);font-size:23px;color:#fff;-webkit-text-stroke:6px #5b1d10;paint-order:stroke fill;white-space:nowrap;animation:cik 1.2s ease-out forwards}
+#yazilar .buyuk{font-size:min(34px,7.4vw);color:#ffd34d;animation-duration:2.4s}
+@keyframes cik{0%{opacity:0;margin-top:10px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-60px}}
+#kol{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;background:#fff5;border:4px solid #fffa;display:none;pointer-events:none}
+#kol i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff6e2;box-shadow:0 3px 0 #c98a3a}
+.perde{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2a140a99;padding:18px}
+.perde[hidden]{display:none}
+.kart{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#fff6e2;border-radius:26px;padding:22px;box-shadow:0 8px 0 #c98a3a;text-align:center}
+.kart h1{font-size:44px;line-height:1;color:#a32622}.kart h2{font-size:28px;color:#a32622}
+.kart p{font-size:18px;line-height:1.4;margin-top:12px;font-weight:700}
+.kart button{border:0;cursor:pointer;border-radius:16px;font-size:22px;padding:14px 26px;margin-top:16px;background:#d23a30;color:#fff;box-shadow:0 5px 0 #8d1f1a}
+.kart button.sade{background:none;box-shadow:none;color:#7d5a42;font-size:16px;text-decoration:underline;padding:8px}
+.kart .al{display:grid;grid-template-columns:1fr auto;width:100%;gap:2px 10px;text-align:left;background:#fff;color:#4a2412;font-size:18px;padding:11px 14px;margin-top:9px;box-shadow:0 4px 0 #dcc493}
+.al span{font-size:14px;color:#7d5a42;grid-column:1}.al b{grid-column:2;grid-row:1/3;align-self:center;color:#2f7d32}
+.al:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
+.kart{touch-action:pan-x pan-y}
+.basik .perde{padding:10px}.basik .kart{max-width:560px;padding:14px 18px}.basik .kart p{margin-top:6px;font-size:16px}
+.basik .kart .al{display:inline-grid;width:calc(50% - 6px);margin:8px 2px 0;padding:8px 12px;font-size:16px;vertical-align:top}.basik .al span{font-size:13px}
+.basik .kart button:not(.al):not(.sade){margin-top:12px;padding:10px 26px;font-size:20px}.basik #ipucu{bottom:calc(12px + var(--alt));font-size:16px;padding:8px 18px}
+</style>
+</head>
+<body>
+<div id="oyun">
+<canvas id="c"></canvas>
+<div id="yazilar"></div>
+<div id="kol"><i></i></div>
+<div id="ust"><div class="hap" id="para">0 ₺</div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
+<button class="hap" id="goz">Nuri'nin gözü</button>
+<div id="sol"><div class="hap" id="seviye"><i id="sevCubuk"></i><span id="sevAd"></span></div><button class="hap" id="sube" hidden></button><div class="hap bilgi" id="zabitaHap"></div><div class="hap bilgi" id="paketHap"></div></div>
+<div id="ipucu"></div>
+<div id="gecis"></div>
+<div class="perde" id="perde"><div class="kart" id="kart"></div></div>
+</div>
+<script src="lib/three.js"></script>
+<script src="model.js?v=5"></script>
+<script src="oyun.js?v=5"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => k.update()).catch(() => { });</script>
+</body>
+</html>
