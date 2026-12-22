@@ -82,6 +82,8 @@ const ustaYap = () => karakter({ govde: '#f3efe6', onluk: '#3f6f8f', sapka: 'asc
 
 const zabitaYap = () => { const g = karakter({ govde: '#2f5fa8', sac: '#2a1a12', biyik: '#2a1a12', uzunKol: 1, pantolon: '#1f2f4f' }); g.add(birlestir([sil('#1f3f78', [0, 1.8, 0], .36, .13), top_('#2f5fa8', [0, 1.88, 0], [.4, .09, .4]), top_('#16233f', [0, 1.75, .3], [.24, .035, .16]), top_('#ffd34d', [0, 1.83, .36], .055), kut('#fffaf0', [.3, .86, .5], [.3, .38, .04], .01, [-.5, 0, 0]), kut('#a5663c', [.3, .85, .48], [.35, .43, .03], .01, [-.5, 0, 0])])); return g; };
 // Kurye: mahallede motorla, sahilde deniz motoruyla gider (öne, +z yönüne bakar)
+const temizlikciYap = () => karakter({ govde: '#6fb7c9', onluk: '#f2c230', sac: '#5a3420', ortu: '#e8604c', uzunKol: 1, pantolon: '#3a5a78' });
+function paspasYap() { const g = new THREE.Group(); g.add(birlestir([sil('#c98a4a', [0, -.12, 0], .028, 1.35), kut('#4b91c9', [0, -.78, .02], [.34, .07, .16], .02), top_('#f4f1ea', [0, -.86, .03], [.25, .07, .17])])); g.position.set(.12, .95, .5); return g; }
 function kuryeYap(deniz) {
   const g = new THREE.Group(), l = deniz
     ? [kut('#f2f6f8', [0, .22, 0], [.95, .42, 2.3], .18), top_('#2f9fb0', [0, .34, .95], [.44, .3, .55]), kut('#2f9fb0', [0, .58, -.15], [.42, .3, 1.2], .1), sil('#26262b', [0, .98, .55], .035, .75, [0, 0, Math.PI / 2])]
@@ -99,6 +101,7 @@ const ESYA = { tost: { geo: tostGeo, h: .2 }, ayran: { geo: ayranGeo, h: .3 }, b
 const paraGeo = birlestir([kut('#4f9d57', [0, .03, 0], [.38, .055, .2], .015), kut('#e8f3df', [0, .034, 0], [.09, .058, .205], .01)]).geometry;
 const kirliGeo = birlestir([sil('#f3ece0', [0, .02, 0], .2, .035), kut('#c98a3c', [.05, .05, .02], [.1, .05, .07], .02), kut('#8a4a1a', [-.07, .05, -.04], [.06, .04, .05], .015), top_('#d8402f', [0, .045, .1], [.05, .015, .04])]).geometry;
 const copGeo = birlestir([top_('#fffdf6', [0, .07, 0], [.15, .08, .13]), kut('#f4f1ea', [.17, .03, .1], [.24, .03, .2], .01, [0, .5, .1]), sil('#d8402f', [-.19, .08, .06], .075, .2, [1.5, 0, .7]), top_('#9a7434', [.02, .015, -.12], [.2, .012, .12])]).geometry;
+const lekeGeo = birlestir([top_('#b98a4a', [0, .012, 0], [.36, .012, .26]), top_('#b98a4a', [.36, .012, .16], [.15, .01, .12]), top_('#b98a4a', [-.3, .012, -.18], [.12, .01, .1]), top_('#d9b47a', [-.06, .02, -.03], [.2, .01, .13])], false).geometry;
 function esya(geo) { const m = new THREE.Mesh(geo, MAT); m.castShadow = true; return m; }
 
 /* ---------- MOBİLYA ---------- */
