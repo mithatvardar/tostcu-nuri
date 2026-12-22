@@ -9,13 +9,11 @@ const YEME = 5;                                  // kaç saniyede yer
 const PISME = { nuri: 1.0, usta: 1.9 };          // bir ürün kaç saniyede hazır olur
 const YIGIN = 8;                                 // tezgâhta en fazla kaç ürün birikir
 const TUVALET_UCRETI = { 1: 6, 2: 18, 3: 30, 4: 15 };
-const UZAKTAN = .5;                              // oyun kapalıyken öbür şube, normal kazancının ne kadarını yapar
 const PAKET = { sure: 75, ara: 28, carpan: 1.5 };  // paket kaç saniyede yetişmeli, siparişler arası, fiyat katı
 const ZABITA = { ara: 170, uzak: 45 };           // baskınlar arası saniye, öbür şubedeki baskına yetişme süresi
 const COP = .14;                                 // yemeğini bitiren müşteri ne sıklıkla çöp atar
 const LEKE = .16;                                // ne sıklıkla yere bir şey döker
 const KASA = { x: 1.9, z: 4.7, nuri: .35, kasiyer: .95, sabir: 14, enCok: 10 };   // yeri, bir hesabı kaç saniyede alırlar, bahşiş kaç saniye sonra azalır, en uzun sıra
-const EN_COK_SAAT = 2;                           // en fazla kaç saatlik para birikir
 
 const GUN = { ac: 540, kapa: 1440, hiz: 3 };       // dakika olarak 09:00 ve 24:00; hiz: bir saniyede kaç oyun dakikası geçer
 const YOGUN = s => s < 11 ? 1.25 : s < 14 ? .75 : s < 17.5 ? 1.15 : s < 21 ? .75 : 1.3;   // saate göre müşteri aralığı (küçükse kalabalık)
@@ -165,7 +163,7 @@ const yukFiyat = s => [100, 500, 2000, 7000][s];
 
 /* ---------- KAYIT ---------- */
 const NOLAR = [1, 2, 3, 4, 5];
-const BOS_SUBE = () => ({ acik: [], odenen: {}, kazanc: 0, ayril: 0, gezildi: false });
+const BOS_SUBE = () => ({ acik: [], odenen: {}, kazanc: 0, gezildi: false });
 const BOS_GUN = no => ({ no, saat: GUN.ac, ciro: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, musteri: 0, kizan: 0, ceza: 0, odul: 0 });
 const BOS_KAYIT = () => ({ surum: 13, isletme: [], gun: BOS_GUN(1), rekor: 0, para: 0, sube: 1, subeler: { 1: BOS_SUBE(), 2: BOS_SUBE(), 3: BOS_SUBE(), 4: BOS_SUBE(), 5: BOS_SUBE() }, yuk: { hiz: 0, tepsi: 0, gtepsi: 0, fiyat: 0, ekip: 0 }, ders: 0, servis: 0, paket: 0, seviye: 1 });
 let K = BOS_KAYIT();
@@ -183,7 +181,7 @@ const subeAcik = no => no === 1 || (no === 2 ? K.subeler[1].acik.includes('sube'
 const digerleri = () => NOLAR.filter(no => no !== K.sube && subeAcik(no)), digeri = () => digerleri()[0];
 const S = () => K.subeler[K.sube], T = () => TEMALAR[K.sube];
 // masada bekleyen para ve öbür şubenin saati de kayda girer
-const kaydet = () => { if (O.arka || R.silindi) return; for (const no of NOLAR) { const o = no === K.sube ? O : DUNYA[no] && DUNYA[no].O; if (o) K.subeler[no].masada = masadaki(o); } for (const no of digerleri()) if (DUNYA[no]) K.subeler[no].ayril = Date.now(); try { localStorage.nuriDukkan = JSON.stringify(K); } catch { } };
+const kaydet = () => { if (O.arka || R.silindi) return; for (const no of NOLAR) { const o = no === K.sube ? O : DUNYA[no] && DUNYA[no].O; if (o) K.subeler[no].masada = masadaki(o); } try { localStorage.nuriDukkan = JSON.stringify(K); } catch { } };
 const puan = () => K.servis + 4 * (K.paket || 0), kilitli = a => (a.seviye || 1) > K.seviye;
 function seviyeBul() { let s = 1; while (puan() >= SEVIYE_PUAN(s + 1)) s++; return s; }
 if (!K.seviye) K.seviye = seviyeBul();             // eski kayıtta yapılan servisler de sayılır
@@ -653,7 +651,6 @@ function temizlikciGuncelle(c, d) {
 }
 
 /* ---------- ŞUBELER ARASI YOLCULUK ---------- */
-function birikmis(no) { const s = K.subeler[no]; return s.ayril && s.acik.includes('kasiyer') ? Math.floor(Math.max(0, Math.min((Date.now() - s.ayril) / 60000, EN_COK_SAAT * 60)) * s.kazanc * UZAKTAN) : 0; }
 function durakKur(canli) {
   const x = 3.4, z = 13.4; const arac = ekle(K.sube !== 2 ? dolmusYap() : tekneYap(), x, 16.7, canli); if (K.sube === 2) { arac.position.y = -.6; O.sallanan.push({ m: arac, y: -.6 }); }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tuval(256, 256, c => { c.fillStyle = '#2468a8e0'; c.beginPath(); c.roundRect(8, 8, 240, 240, 34); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 9; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = YAZI(56); c.fillText('Durak', 128, 128); }) }));
@@ -665,16 +662,13 @@ function sakla() { DUNYA[K.sube] = { O, dunya, engel, izgara, duvarlar, ic: G.ic
 function tak(no) { K.sube = no; ({ O, dunya, engel, izgara, duvarlar } = DUNYA[no]); G.ic = DUNYA[no].ic; }
 // f'yi öbür şubedeymiş gibi çalıştırır; Nuri orada değildir
 function arkada(no, f) { const burasi = K.sube, x = N.x; if (!DUNYA[no]) return; sakla(); tak(no); N.x = 999; try { f(); } finally { sakla(); tak(burasi); N.x = x; } }
-const HABER = [];                                  // öbür şubeden ve sen yokken olanlardan haberler
+const HABER = [];                                  // öbür şubelerden haberler
 function bildir(m, ses) { HABER.push([O.arka ? `${T().ad}: ${m}` : m, ses]); }
 function haberVer() { while (HABER.length) { const [m, ses] = HABER.shift(); yaz(m, 0, 0, 0, true); if (ses) cal(ses); } }
-function donusGeliri() {                           // oyun kapalıyken öbür dükkânların kazancı
-  for (const no of digerleri()) { const s = K.subeler[no], n = Date.now() - s.ayril > 60000 ? birikmis(no) : 0; if (s.ayril) s.ayril = Date.now(); if (n) { K.para += n; bildir(`Sen yokken ${TEMALAR[no].ad} ${n} ₺ kazandı`, 'coins'); } }
-}
 function subeDegis(no = digeri()) {                // ekran kararınca çalışır
   O.nuriElde = N.elde; O.arka = true; sahne.remove(dunya); sakla();
   if (DUNYA[no]) tak(no); else { K.sube = no; subeKur(); }
-  O.arka = false; sahne.add(dunya); S().gezildi = true; S().ayril = 0; if (G.ic) G.ic.visible = G.acik; gokAyar();
+  O.arka = false; sahne.add(dunya); S().gezildi = true; if (G.ic) G.ic.visible = G.acik; gokAyar();
   N.elde = O.nuriElde || []; elCiz(N); for (const m of [...O.musteri, O.paket && O.paket.s]) if (m) m.im = '';
   [N.x, N.z] = [1.4, 13.2]; N.don = G.yon = Math.PI; kareleriKur(); kaydet();
 }
@@ -934,7 +928,7 @@ const DON = { ArrowLeft: 'sol', ArrowRight: 'sag' };
 addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && basladi && !dur && !R.gecis) { gozAc(!G.acik); return; } if (G.acik && DON[e.code]) { tus[DON[e.code]] = 1; if (!dur) e.preventDefault(); return; } if (TUS[e.code]) { tus[TUS[e.code]] = 1; if (!dur) e.preventDefault(); } if (e.code === 'Escape' && basladi) dur ? devam() : gelistir(); }); addEventListener('keyup', e => { if (DON[e.code]) tus[DON[e.code]] = 0; if (TUS[e.code]) tus[TUS[e.code]] = 0; });
 function tuslariBirak() { for (const t in tus) tus[t] = 0; birakKol(); }
 addEventListener('blur', tuslariBirak);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { tuslariBirak(); kaydet(); } else donusGeliri(); muzikAyar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { tuslariBirak(); kaydet(); } muzikAyar(); });
 
 /* ---------- KARTLAR ---------- */
 function kart(html) { dur = true; if (document.pointerLockElement) document.exitPointerLock(); tuslariBirak(); $('kart').innerHTML = html; $('perde').hidden = false; muzikAyar(); }
@@ -951,6 +945,6 @@ function acilis() {
   $('git').onclick = () => { yatayKilit(); devam(); }; if (var_) $('sil').onclick = e => { if (e.target.dataset.emin) { K = BOS_KAYIT(); R.silindi = true; try { localStorage.nuriDukkan = JSON.stringify(K); } catch { } location.reload(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Emin misin? Her şey silinir'; } };
 }
 if (K.iade) { bildir(`Orta masa kalktı, ${Math.round(K.iade)} ₺ iade`, 'coins'); delete K.iade; }
-donusGeliri(); for (const no of NOLAR) { K.para += K.subeler[no].masada || 0; K.subeler[no].masada = 0; }   // masada kalan para kaybolmaz
+for (const no of NOLAR) { K.para += K.subeler[no].masada || 0; K.subeler[no].masada = 0; }   // masada kalan para kaybolmaz
 { const burasi = K.sube; for (const no of digerleri()) if (no === 1 || K.subeler[no].gezildi) { K.sube = no; subeKur(); O.arka = true; sakla(); } K.sube = burasi; }
 subeKur(); sahne.add(dunya); gokAyar(); if (G.acik) { N.don = Math.PI; gozAc(true); } acilis(); requestAnimationFrame(dongu);

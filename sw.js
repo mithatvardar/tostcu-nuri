@@ -1,5 +1,5 @@
 // Oyunu telefona kaydeder: internet yokken de açılır. SURUM'u tek-dosya.py doldurur.
-const SURUM = 'nuri-34a1225e5c', DOSYALAR = ["./", "lib/three.js", "manifest.webmanifest", "model.js?v=14", "oyun.js?v=14", "ses/coins.mp3", "ses/ding.mp3", "ses/fanfare.mp3", "ses/kasa.mp3", "ses/muzik.mp3", "ses/pop.mp3", "ses/sizzle.mp3", "ses/slide.mp3", "ses/thud.mp3", "ses/whoosh.mp3", "simge-180.png", "simge-192.png", "simge-512.png"];
+const SURUM = 'nuri-4914fde9d0', DOSYALAR = ["./", "lib/three.js", "manifest.webmanifest", "model.js?v=15", "oyun.js?v=15", "ses/coins.mp3", "ses/ding.mp3", "ses/fanfare.mp3", "ses/kasa.mp3", "ses/muzik.mp3", "ses/pop.mp3", "ses/sizzle.mp3", "ses/slide.mp3", "ses/thud.mp3", "ses/whoosh.mp3", "simge-180.png", "simge-192.png", "simge-512.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(a => a.startsWith('nuri-') && a !== SURUM).map(a => caches.delete(a)))).then(() => self.clients.claim())));
 // Safari sesleri parça parça ister; kayıtlı dosyadan istenen parçayı (206) keseriz
