@@ -105,11 +105,33 @@ const lekeGeo = birlestir([top_('#b98a4a', [0, .012, 0], [.36, .012, .26]), top_
 function esya(geo) { const m = new THREE.Mesh(geo, MAT); m.castShadow = true; return m; }
 
 /* ---------- MOBİLYA ---------- */
-function masaYap(bahce) {
-  const t = bahce ? '#f4f1ea' : '#a4683a', l = [sil(bahce ? '#d23a30' : '#b57743', [0, .74, 0], .56, .07), sil(t, [0, .37, 0], .06, .7), sil(t, [0, .03, 0], .3, .05)];
-  for (const y of [-1, 1]) { l.push(kut(bahce ? '#f4f1ea' : '#c8423a', [y, .43, 0], [.52, .09, .52], .04), kut(bahce ? '#f4f1ea' : '#8a5430', [y * 1.25, .75, 0], [.07, .6, .5], .03)); for (const a of [-.2, .2]) for (const b of [-.2, .2]) l.push(sil('#6d4025', [y + a, .2, b], .03, .4)); }
+function masaYap(tur) {                            // 0 salon, 1 bahçe, 2 iskele
+  const bahce = tur === 1, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
+  for (const y of [-1, 1]) { l.push(kut(otur, [y, .43, 0], [.52, .09, .52], .04), kut(sirt, [y * 1.25, .75, 0], [.07, .6, .5], .03)); for (const a of [-.2, .2]) for (const b of [-.2, .2]) l.push(sil('#6d4025', [y + a, .2, b], .03, .4)); }
   if (bahce) l.push(sil('#e8e2d4', [0, 1.3, 0], .035, 1.2));
   return birlestir(l);
+}
+// Sahildeki ahşap iskele: boyun x 7.2-12.5, uçta geniş platform x 12.5-19
+function iskeleYap() {
+  const l = [], T1 = ['#b98a58', '#ad7d4c', '#c2955f', '#a87848'], g = new THREE.Group(), amp = [];
+  for (let x = 7.2, i = 0; x < 18.95; x += .347, i++) { const uc = x > 12.4, z0 = uc ? -3.8 : -1.4, z1 = uc ? 5.6 : 2.6; l.push(kut(T1[i * 7 % 4], [x + .17, -.045 + (i % 3) * .004, (z0 + z1) / 2 + (i % 2) * .03], [.32, .11, z1 - z0 + .16], .015)); }
+  for (const [z, x0, x1] of [[-1.3, 7.2, 12.6], [2.5, 7.2, 12.6], [-3.7, 12.5, 19], [.9, 12.5, 19], [5.5, 12.5, 19]]) l.push(kut('#7a5233', [(x0 + x1) / 2, -.2, z], [x1 - x0, .2, .2], .03));
+  const kazik = (x, z, h = .95) => l.push(sil('#6f4a2d', [x, (h - 1.5) / 2, z], .13, h + 1.5), sil('#8d6240', [x, h + .02, z], .145, .06), sil('#f3ead6', [x, h - .22, z], .142, .1));
+  const ip = (a, b) => { for (const y of [.72, .4]) for (let i = 0; i < 4; i++) { const f = q => [a[0] + (b[0] - a[0]) * q, y - Math.sin(q * Math.PI) * .13, a[1] + (b[1] - a[1]) * q], p = f(i / 4), r = f((i + 1) / 4), dx = r[0] - p[0], dy = r[1] - p[1], dz = r[2] - p[2], u = Math.hypot(dx, dy, dz), yat = Math.hypot(dx, dz); l.push(parca(SIL, '#e6d3a3', [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2, (p[2] + r[2]) / 2], [.03, u + .02, .03], Math.abs(dx) > Math.abs(dz) ? [0, 0, -Math.PI / 2 * Math.sign(dx) + Math.atan2(dy, yat) * Math.sign(dx)] : [Math.PI / 2 * Math.sign(dz) - Math.atan2(dy, yat) * Math.sign(dz), 0, 0])); } };
+  const sira = n => { n.forEach(([x, z, h]) => kazik(x, z, h)); for (let i = 1; i < n.length; i++) ip(n[i - 1], n[i]); };
+  sira([[7.5, -1.4], [10, -1.4], [12.5, -1.4], [12.5, -3.8, 2.7], [14.7, -3.8], [16.9, -3.8], [19, -3.8, 2.7], [19, -1.5], [19, .9, 2.7], [19, 3.3], [19, 5.6, 2.7], [16.9, 5.6], [14.7, 5.6], [12.5, 5.6, 2.7], [12.5, 2.6], [10, 2.6], [7.5, 2.6]]);
+  // direkler arası ampuller
+  for (const [a, b] of [[[12.5, -3.8], [19, -3.8]], [[19, -3.8], [19, .9]], [[19, .9], [19, 5.6]]]) for (let i = 0; i <= 9; i++) { const q = i / 9, x = a[0] + (b[0] - a[0]) * q, z = a[1] + (b[1] - a[1]) * q, y = 2.6 - Math.sin(q * Math.PI) * .45; amp.push(top_('#ffffff', [x, y - .07, z], .065)); if (i < 9) { const q2 = (i + 1) / 9, X = a[0] + (b[0] - a[0]) * q2, Z = a[1] + (b[1] - a[1]) * q2, Y = 2.6 - Math.sin(q2 * Math.PI) * .45; l.push(kut('#3b2a20', [(x + X) / 2, (y + Y) / 2, (z + Z) / 2], [Math.abs(X - x) + .02, .02, Math.abs(Z - z) + .02], .005, a[0] !== b[0] ? [0, 0, Math.atan2(Y - y, X - x)] : [-Math.atan2(Y - y, Math.abs(Z - z)) * Math.sign(Z - z), 0, 0])); } }
+  // can simitleri, fıçı, kasalar, merdiven
+  const SIM = new THREE.TorusGeometry(.24, .08, 8, 20); for (const [x, z] of [[14.7, 5.74], [10, 2.74]]) { l.push(parca(SIM, '#f7f3ea', [x, .55, z])); for (let i = 0; i < 4; i++) l.push(top_('#d23a30', [x + Math.cos(i * 1.571 + .785) * .24, .55 + Math.sin(i * 1.571 + .785) * .24, z], [.1, .1, .095])); }
+  l.push(sil('#8a5430', [18.55, .38, -3.25], .3, .76), sil('#3b3f45', [18.55, .56, -3.25], .31, .06), sil('#3b3f45', [18.55, .2, -3.25], .31, .06), kut('#c99a5b', [18.4, .18, -2.98 + .1], [.5, .34, .34], .02), top_('#8fb4c7', [18.4, .4, -2.88], [.2, .05, .07]), top_('#8fb4c7', [18.32, .43, -2.8], [.2, .05, .07], [0, .5, 0]));
+  for (const x of [16.55, 17.15]) l.push(kut('#8d6240', [x, -.4, 5.78], [.07, 1.3, .07], .02)); for (const y of [-.7, -.4, -.1]) l.push(kut('#8d6240', [16.85, y, 5.78], [.6, .06, .08], .02));
+  // kazıkta oturan martılar
+  for (const [x, z, a] of [[16.9, 5.6, .5], [10, -1.4, -.4], [19, 3.3, -1]]) { const c = Math.cos(a), s = Math.sin(a), y = 1.02; l.push(top_('#ffffff', [x, y + .13, z], [.12, .12, .2], [0, a, 0]), top_('#9aa7b3', [x - s * .04, y + .18, z - c * .04], [.13, .08, .2], [0, a, 0]), top_('#ffffff', [x + s * .16, y + .3, z + c * .16], .085), parca(KONI, '#f5b921', [x + s * .27, y + .29, z + c * .27], [.03, .1, .03], [Math.PI / 2, 0, -a])); }
+  g.add(birlestir(l)); const a = new THREE.Mesh(THREE.mergeGeometries(amp), new THREE.MeshBasicMaterial({ color: '#ffe39a' })); g.add(a); return g;
+}
+function kayikYap() {
+  return birlestir([top_('#d23a30', [0, .12, 0], [1.25, .34, .55]), kut('#fffaf0', [0, .3, 0], [1.9, .07, .84], .03), kut('#a5703f', [0, .33, 0], [1.6, .05, .62], .02), kut('#c99a5b', [-.35, .4, 0], [.22, .06, .74], .02), kut('#c99a5b', [.4, .4, 0], [.22, .06, .74], .02), sil('#d9b27a', [.05, .47, .2], .025, 1.7, [0, .2, 1.45]), sil('#d9b27a', [.05, .47, -.2], .025, 1.7, [0, -.2, 1.45])]);
 }
 function tezgahYap(tur) {
   const l = [kut('#8a5230', [0, .45, 0], [2.4, .9, .95], .05), kut('#e9d3a8', [0, .93, 0], [2.52, .09, 1.05], .03)];

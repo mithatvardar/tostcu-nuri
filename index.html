@@ -29,6 +29,10 @@ body,button{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-se
 .bos{flex:1}
 #ipucu{position:fixed;left:50%;bottom:calc(26px + var(--alt));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#a32622;color:#fff;border-radius:18px;padding:11px 20px;font-size:18px;text-align:center;pointer-events:none;box-shadow:0 4px 0 #6d1613}
 #ipucu:empty{display:none}
+#saat{font-size:17px;padding:0 14px;font-variant-numeric:tabular-nums;white-space:nowrap}#saat.gece{background:#2c3563;color:#ffe39a;box-shadow:0 4px 0 #171d3b}
+#kapat{position:fixed;left:50%;bottom:calc(22px + var(--alt));transform:translateX(-50%);border:0;cursor:pointer;border-radius:18px;padding:13px 28px;font-size:22px;color:#fff;background:#2f7d32;box-shadow:0 5px 0 #1c5220}#kapat[hidden]{display:none}
+.ozet{margin-top:10px;text-align:left;font-size:18px;column-gap:26px}.ozet div{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:2px dotted #dcc493;break-inside:avoid}.ozet b{font-variant-numeric:tabular-nums}.ozet .eksi b{color:#c4302a}.ozet .rekor{color:#b8600c}.ozet .net b{color:#2f7d32;font-size:22px}
+.basik .ozet{columns:2;font-size:16px}.basik .ozet .net b{font-size:18px}
 #sol{position:fixed;left:max(12px,var(--sol));top:calc(62px + max(12px,var(--ust)));display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 #seviye{position:relative;overflow:hidden;height:28px;min-width:104px;font-size:14px;justify-content:center;box-shadow:0 3px 0 #c98a3a}
 #sevCubuk{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffcf4d;transition:width .3s}#sevAd{position:relative}
@@ -68,16 +72,17 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <canvas id="c"></canvas>
 <div id="yazilar"></div>
 <div id="kol"><i></i></div>
-<div id="ust"><div class="hap" id="para">0 ₺</div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
+<div id="ust"><div class="hap" id="para">0 ₺</div><div class="hap" id="saat"></div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
 <button class="hap" id="goz">Nuri'nin gözü</button>
 <div id="sol"><div class="hap" id="seviye"><i id="sevCubuk"></i><span id="sevAd"></span></div><button class="hap" id="sube" hidden></button><div class="hap bilgi" id="zabitaHap"></div><div class="hap bilgi" id="paketHap"></div></div>
 <div id="ipucu"></div>
+<button id="kapat" hidden>Dükkânı kapat</button>
 <div id="gecis"></div>
 <div class="perde" id="perde"><div class="kart" id="kart"></div></div>
 </div>
 <script src="lib/three.js"></script>
-<script src="model.js?v=6"></script>
-<script src="oyun.js?v=6"></script>
+<script src="model.js?v=7"></script>
+<script src="oyun.js?v=7"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => k.update()).catch(() => { });</script>
 </body>
 </html>
