@@ -122,11 +122,22 @@ addEventListener('resize', () => { birakKol(); boyut(); }); boyut();
 
 /* ---------- SES ---------- */
 let sessiz = false, basladi = false, dur = true;
+// Sesler baştan çözülüp bellekten çalınır. Her efekte ayrı <audio> açmak iPhone'da oyunu takıltıyordu.
 const SESLER = { pop: .4, slide: .35, sizzle: .3, ding: .35, kasa: .4, whoosh: .3, thud: .4, fanfare: .55, coins: .45 }, SES = {}, sonSes = {};
-for (const s in SESLER) { SES[s] = new Audio(`ses/${s}.mp3`); SES[s].preload = 'auto'; }
-const muzik = new Audio('ses/muzik.mp3'); muzik.loop = true; muzik.volume = .18;
-function cal(s) { const n = performance.now(); if (sessiz || !basladi || O.hizli || O.arka || n - (sonSes[s] || 0) < 90) return; sonSes[s] = n; const a = SES[s].cloneNode(); a.volume = SESLER[s]; a.play().catch(() => { }); }
-function muzikAyar() { !sessiz && basladi && !dur && !document.hidden ? muzik.play().catch(() => { }) : muzik.pause(); }
+const sesYolu = s => `ses/${s}.mp3`;
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }   // iPhone sessiz tuşundayken de çalsın
+const sesci = new (window.AudioContext || window.webkitAudioContext)(), muzikSes = sesci.createGain(); muzikSes.gain.value = 0; muzikSes.connect(sesci.destination);
+let calan = 0;                                     // aynı anda çalan efekt sayısı
+async function sesYukle(s) { const c = await fetch(sesYolu(s)); if (!c.ok) throw s; const v = await c.arrayBuffer(); SES[s] = await new Promise((t, h) => sesci.decodeAudioData(v, t, h)); }
+for (const s in SESLER) sesYukle(s).catch(() => { });
+sesYukle('muzik').then(() => { const k = sesci.createBufferSource(); k.buffer = SES.muzik; k.loop = true; k.connect(muzikSes); k.start(); }).catch(() => { });
+function cal(s) {
+  const n = performance.now(); if (sessiz || !basladi || O.hizli || O.arka || !SES[s] || calan > 7 || sesci.state !== 'running' || n - (sonSes[s] || 0) < 90) return; sonSes[s] = n;
+  const k = sesci.createBufferSource(), g = sesci.createGain(); k.buffer = SES[s]; g.gain.value = SESLER[s]; k.connect(g); g.connect(sesci.destination); calan++; k.onended = () => { calan--; g.disconnect(); }; k.start();
+}
+function sesUyandir() { const ac = !sessiz && basladi && !document.hidden; if (ac && sesci.state !== 'running') sesci.resume().catch(() => { }); else if (!ac && sesci.state === 'running') sesci.suspend().catch(() => { }); }
+function muzikAyar() { sesUyandir(); muzikSes.gain.setTargetAtTime(dur ? 0 : .18, sesci.currentTime, .08); }
+addEventListener('pointerup', sesUyandir);         // telefon araması gibi kesintiden sonra ses geri gelsin
 
 /* ---------- DÜKKÂN ---------- */
 const yeniO = () => ({ t: 0, hizli: false, arka: false, koltuk: [], tezgah: {}, musteri: [], garson: [], usta: [], ucan: [], buyuyen: [], sonraki: 1, sonAd: [], tuvalet: null, kasiyer: null, temizlikci: null, durak: null, paket: null, zabita: null, cop: [], kare: [], sallanan: [], toplanan: 0, olcT: 0 });
