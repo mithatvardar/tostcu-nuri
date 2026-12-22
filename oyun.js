@@ -53,13 +53,13 @@ const ACILIMLAR = { 1: [
   { id: 'masa5', ad: 'Orta masa', fiyat: 1300, x: 0, z: 1.8, soz: 'Ortaya da bir masa attık!' },
   { id: 'usta1', ad: 'Balıkçı al', fiyat: 1600, x: 6.1, z: -3.4, soz: 'Balıklı tost ustaya emanet!' },
   { id: 'limon', ad: 'Limonata', fiyat: 2200, x: -3.6, z: -3, soz: 'Buz gibi limonata!' },
+  { id: 'usta2', ad: 'Limonatacı', fiyat: 2600, x: -6.1, z: -3.4, soz: 'Limonları o sıkıyor!' },
   { id: 'tuvalet', ad: 'Tuvalet', fiyat: 2800, x: -5.9, z: 1.8, soz: 'Sahil fiyatı: girişi 18 ₺' },
   { id: 'kasiyer', ad: 'Kasiyer al', fiyat: 3600, x: -2.4, z: 5, soz: 'Sahil de kendi parasını topluyor!' },
   { id: 'temizlikci', ad: 'Temizlikçi al', fiyat: 4200, x: 0, z: -3, soz: 'Sahilin kumunu o süpürecek!' },
   { id: 'salon', ad: 'İskele', fiyat: 5000, x: 6.1, z: 1.8, soz: 'İskele açıldı, denizin üstündeyiz!' },
   { id: 'garson2', ad: 'Garson al', fiyat: 6500, x: 0, z: -1.2, soz: 'İkinci garson da sahilde!' },
   { id: 'salon2', gerek: 'salon', ad: 'İskeleye masa', fiyat: 5800, x: 15.7, z: 3.6, soz: 'Ayaklar suda, tost elde!' },
-  { id: 'usta2', ad: 'Limonatacı', fiyat: 8000, x: -6.1, z: -3.4, soz: 'Limonları o sıkıyor!' },
   { id: 'garson3', ad: 'Garson al', fiyat: 8500, x: 0, z: -1.2, soz: 'Üçüncü garson, sahil uçuyor!' },
   { id: 'paket', ad: 'Paket servis', fiyat: 9000, x: -3.4, z: 13.4, soz: 'Kurye denizden gidiyor!' },
   { id: 'bahce', ad: 'Kumsal', fiyat: 11000, x: 0, z: 4.9, soz: 'Kumsal açıldı. Martılar tostu kokladı!' },
@@ -552,7 +552,7 @@ function nuriGuncelle(d) {
 }
 
 /* ---------- YERDEKİ AÇILIM KARELERİ ---------- */
-function kareDoku(a) { const kal = Math.ceil(a.fiyat - (S().odenen[a.id] || 0)), o = (S().odenen[a.id] || 0) / a.fiyat; return tuval(256, 256, x => {
+function kareDoku(a) { const kal = Math.max(0, Math.ceil(a.fiyat - (S().odenen[a.id] || 0))), o = (S().odenen[a.id] || 0) / a.fiyat; return tuval(256, 256, x => {
   x.fillStyle = kilitli(a) ? '#5a5a5ad0' : '#2f7d32d0'; x.beginPath(); x.roundRect(8, 8, 240, 240, 34); x.fill(); x.save(); x.clip(); x.fillStyle = '#69bd55'; x.fillRect(0, 256 * (1 - o), 256, 256); x.restore(); x.strokeStyle = '#fff'; x.lineWidth = 9; x.setLineDash([26, 15]); x.stroke();
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; const s = a.ad.split(' '); let b = 50; x.font = YAZI(b); while (Math.max(...s.map(p => x.measureText(p).width)) > 205) x.font = YAZI(b -= 3); s.forEach((p, i) => x.fillText(p, 128, (s.length > 1 ? 66 : 90) + i * 52)); x.fillStyle = '#ffe066'; x.font = YAZI(kilitli(a) ? 42 : 54); x.fillText(kilitli(a) ? 'Seviye ' + a.seviye : kal + ' ₺', 128, 190); }); }
 function kareleriKur() {
