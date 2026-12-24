@@ -14,7 +14,7 @@ function parca(geo, renk, [x, y, z], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0
   return g;
 }
 // Küçük parçalar daha az üçgenle çizilir, telefonda fark edilmez
-const TOPLAR = [[6, 5], [10, 7], [14, 10]].map(a => new THREE.SphereGeometry(1, ...a)), SILLER = [6, 10, 18].map(n => new THREE.CylinderGeometry(1, 1, 1, n)), KONI = new THREE.ConeGeometry(1, 1, 12), SIL = SILLER[1];
+const TOPLAR = [[6, 5], [10, 7], [14, 10]].map(a => new THREE.SphereGeometry(1, ...a)), SILLER = [6, 10, 18].map(n => new THREE.CylinderGeometry(1, 1, 1, n)), KONI = new THREE.ConeGeometry(1, 1, 12), ELMAS = new THREE.SphereGeometry(1, 5, 3), DUZ = new THREE.PlaneGeometry(1, 1), SIL = SILLER[1];
 const boyuna = u => u < .07 ? 0 : u < .24 ? 1 : 2;
 const top_ = (r, p, s, d) => { const o = typeof s === 'number' ? [s, s, s] : s; return parca(TOPLAR[boyuna(Math.max(...o))], r, p, o, d); };
 const sil = (r, p, yc, h, d) => parca(SILLER[boyuna(yc)], r, p, [yc, h, yc], d);
@@ -205,10 +205,21 @@ function esya(geo) { return new THREE.Mesh(geo, MAT); }
 
 /* ---------- MOBİLYA ---------- */
 function masaYap(tur) {                            // 0 salon, 1 bahçe, 2 iskele, 3 okey, 4 kafe
-  if (tur === 3) return okeyMasasi(); const bahce = tur === 1, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8'], 0, ['#e9dcc3', '#3a2d25', '#b8653a', '#3a2d25']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
+  if (tur === 3) return okeyMasasi(); if (tur === 5) return bufeMasasi(); const bahce = tur === 1, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8'], 0, ['#e9dcc3', '#3a2d25', '#b8653a', '#3a2d25']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
   for (const y of [-1, 1]) { l.push(kut(otur, [y, .43, 0], [.52, .09, .52], .04), kut(sirt, [y * 1.25, .75, 0], [.07, .6, .5], .03)); for (const a of [-.2, .2]) for (const b of [-.2, .2]) l.push(sil('#6d4025', [y + a, .2, b], .03, .4)); }
   if (bahce) l.push(sil('#e8e2d4', [0, 1.3, 0], .035, 1.2));
   return birlestir(l);
+}
+function bufeMasasi() {                            // pötikare örtülü kare masa, kırmızı tabureler
+  const l = [sil('#8f979f', [0, .36, 0], .06, .7), sil('#8f979f', [0, .03, 0], .3, .05), kut('#fff8ec', [0, .7, 0], [1.06, .14, 1.06], .02)];
+  for (let i = 0; i < 6; i++) for (let j = i % 2; j < 6; j += 2) l.push(parca(DUZ, '#d23a30', [-.442 + i * .177, .774, -.442 + j * .177], [.177, .177, 1], [-Math.PI / 2, 0, 0]));
+  for (const y of [-1, 1]) l.push(parca(SILLER[1], '#c4302a', [y, .43, 0], [.28, .1, .28]), parca(SILLER[1], '#f4f1ea', [y, .37, 0], [.285, .03, .285]), parca(SILLER[0], '#8f979f', [y, .2, 0], [.05, .36, .05]), parca(SILLER[1], '#8f979f', [y, .03, 0], [.2, .04, .2]));
+  return birlestir(l);
+}
+function dolapYap() {                              // cam kapılı içecek dolabı
+  const l = [kut('#c4302a', [0, 1.05, 0], [1.1, 2.1, .8], .04), kut('#dff1f6', [0, .98, .39], [.94, 1.6, .05], .01), kut('#fff8ec', [0, 1.94, .4], [.94, .2, .05], .01)];
+  for (let r = 0; r < 4; r++) { l.push(kut('#9aa5ad', [0, .3 + r * .4, .43], [.92, .03, .06], 0)); for (let i = 0; i < 5; i++) l.push(sil(['#f4f8fb', '#d23a30', '#e8a72c', '#5f9a4a'][r], [-.34 + i * .17, .46 + r * .4, .44], .055, .26)); }
+  l.push(kut('#f4f1ea', [.4, 1, .47], [.04, .5, .05], .01)); return birlestir(l);
 }
 function okeyMasasi() {                            // dört dayılık okey masası
   const l = [kut('#7a4a2a', [0, .72, 0], [1.14, .09, 1.14], .03), kut('#2e7d53', [0, .765, 0], [1, .02, 1], .01)]; for (const a of [-.46, .46]) for (const b of [-.46, .46]) l.push(sil('#5f3820', [a, .35, b], .045, .7));
