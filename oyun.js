@@ -221,22 +221,23 @@ function boyut() { yonAyar(); cizer.setPixelRatio(Math.min(NET[netlik], devicePi
 addEventListener('resize', () => { birakKol(); boyut(); }); boyut();
 
 /* ---------- SES ---------- */
-let sessiz = false, basladi = false, dur = true;
+const SES_VAR = false;                              // ses şimdilik kapalı; true yapınca düğmesiyle birlikte geri gelir
+let sessiz = !SES_VAR, basladi = false, dur = true;
 // Sesler baştan çözülüp bellekten çalınır. Her efekte ayrı <audio> açmak iPhone'da oyunu takıltıyordu.
 const SESLER = { pop: .4, slide: .35, sizzle: .3, ding: .35, kasa: .4, whoosh: .3, thud: .4, fanfare: .55, coins: .45 }, SES = {}, sonSes = {};
 const sesYolu = s => `ses/${s}.mp3`;
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }   // iPhone sessiz tuşundayken de çalsın
-const sesci = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }), muzikSes = sesci.createGain(); muzikSes.gain.value = 0; muzikSes.connect(sesci.destination);
+try { if (SES_VAR && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { }   // iPhone sessiz tuşundayken de çalsın
+const sesci = SES_VAR ? new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }) : null, muzikSes = sesci && sesci.createGain(); if (sesci) { muzikSes.gain.value = 0; muzikSes.connect(sesci.destination); }
 let calan = 0;                                     // aynı anda çalan efekt sayısı
 async function sesYukle(s) { const c = await fetch(sesYolu(s)); if (!c.ok) throw s; const v = await c.arrayBuffer(); SES[s] = await new Promise((t, h) => sesci.decodeAudioData(v, t, h)); }
-for (const s in SESLER) sesYukle(s).catch(() => { });
-sesYukle('muzik').then(() => { const k = sesci.createBufferSource(); k.buffer = SES.muzik; k.loop = true; k.connect(muzikSes); k.start(); }).catch(() => { });
+if (SES_VAR) for (const s in SESLER) sesYukle(s).catch(() => { });
+if (SES_VAR) sesYukle('muzik').then(() => { const k = sesci.createBufferSource(); k.buffer = SES.muzik; k.loop = true; k.connect(muzikSes); k.start(); }).catch(() => { });
 function cal(s) {
   const n = performance.now(); if (sessiz || !basladi || O.hizli || O.arka || !SES[s] || calan > 3 || sesci.state !== 'running' || n - (sonSes[s] || 0) < 90) return; sonSes[s] = n;
   const k = sesci.createBufferSource(), g = sesci.createGain(); k.buffer = SES[s]; g.gain.value = SESLER[s]; k.connect(g); g.connect(sesci.destination); calan++; k.onended = () => { calan--; g.disconnect(); }; k.start();
 }
-function sesUyandir() { const ac = !sessiz && basladi && !document.hidden; if (ac && sesci.state !== 'running') sesci.resume().catch(() => { }); else if (!ac && sesci.state === 'running') sesci.suspend().catch(() => { }); }
-function muzikAyar() { sesUyandir(); muzikSes.gain.setTargetAtTime(dur ? 0 : .18, sesci.currentTime, .08); }
+function sesUyandir() { if (!sesci) return; const ac = !sessiz && basladi && !document.hidden; if (ac && sesci.state !== 'running') sesci.resume().catch(() => { }); else if (!ac && sesci.state === 'running') sesci.suspend().catch(() => { }); }
+function muzikAyar() { if (!sesci) return; sesUyandir(); muzikSes.gain.setTargetAtTime(dur ? 0 : .18, sesci.currentTime, .08); }
 addEventListener('pointerup', sesUyandir);         // telefon araması gibi kesintiden sonra ses geri gelsin
 
 /* ---------- DÜKKÂN ---------- */
@@ -992,7 +993,7 @@ function profil() {
   if ($('giy')) $('giy').onclick = () => { if (kilit || K.para < f) return; K.para -= f; K.giysi = { ...g, al: [...K.giysi.al, ...ek.map(t => t + ':' + g[t])] }; P.giy = null; nuriGiydir(); kaydet(); cal(f ? 'kasa' : 'ding'); profil(); };
 }
 $('profil').onclick = () => { $('profil').blur(); if (!dur) { P.giy = null; profil(); } };
-$('gelistir').onclick = gelistir; $('goz').onclick = () => { $('goz').blur(); if (basladi && !dur && !R.gecis) { gozAc(!G.acik); kaydet(); if (G.acik) yaz(matchMedia('(pointer:coarse)').matches ? 'Solla yürü, sağla bak' : 'WASD yürü, fareyle bak, V çık', 0, 0, 0, true); } }; $('ses').onclick = e => { sessiz = !sessiz; e.currentTarget.textContent = sessiz ? 'Ses kapalı' : 'Ses açık'; e.currentTarget.blur(); muzikAyar(); };
+$('gelistir').onclick = gelistir; $('goz').onclick = () => { $('goz').blur(); if (basladi && !dur && !R.gecis) { gozAc(!G.acik); kaydet(); if (G.acik) yaz(matchMedia('(pointer:coarse)').matches ? 'Solla yürü, sağla bak' : 'WASD yürü, fareyle bak, V çık', 0, 0, 0, true); } }; $('ses').hidden = !SES_VAR; $('ses').onclick = e => { sessiz = !sessiz; e.currentTarget.textContent = sessiz ? 'Ses kapalı' : 'Ses açık'; e.currentTarget.blur(); muzikAyar(); };
 function acilis() {
   const var_ = K.servis > 0 || K.subeler[1].acik.length;
   kart(`<h1>Tostçu Nuri</h1><p>Tostu yap, müşteriye koştur, parayı topla. Dükkânı masa masa büyüt.</p><button id="git">${var_ ? 'Devam et' : 'Dükkânı aç'}</button>${var_ ? '<br><button class="sade" id="sil">Baştan başla</button>' : ''}`);
