@@ -139,7 +139,7 @@ const ACILIMLAR = { 1: [
   { id: 'gelin', ad: 'Gelin odası', fiyat: 165000, x: 5.9, z: -1.8, soz: 'İlk gelinin yolda!' },
 ] };
 // Bu işletmeleri oyuncu seçerek açar. Kuaför ilk seçimde çıkmaz.
-const ISLETME = { seviye: [25, 40, 55], fiyat: [40000, 100000, 200000], kuafor: [0, 150000, 250000], no: [3, 4, 5] };
+const ISLETME = { seviye: [25, 35, 45], fiyat: [40000, 100000, 200000], kuafor: [0, 150000, 250000], no: [3, 4, 5] };
 const KUAFOR = { sabir: 45, ikram: 10, usta: 1.5, gelin: [34, 52], ara: 55 };   // bekleme sabrı, her ikramın eklediği saniye, usta Nuri'den kaç kat yavaş, gelinin süresi, gelinler arası
 const HIZMET = { sac: 9, sakal: 6, fon: 7, boya: 13, cilt: 15, masaj: 18, gelin: 40 };   // Nuri tek başına kaç saniyede bitirir
 const KAFE = { sabir: 35, laptop: .3, uzun: 28 };   // kasada kaç saniye bekler, laptopçu oranı, laptopçu kaç saniye oturur
