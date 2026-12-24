@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Tostçu Nuri 2: içeriden deneme</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nuri 2"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="simge-180.png"><link rel="icon" href="simge-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+:root{--ust:env(safe-area-inset-top);--sag:env(safe-area-inset-right);--alt:env(safe-area-inset-bottom);--sol:env(safe-area-inset-left)}.yan{--ust:env(safe-area-inset-right);--sag:env(safe-area-inset-bottom);--alt:env(safe-area-inset-left);--sol:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d130c;font-family:"Trebuchet MS",Verdana,sans-serif;touch-action:none}
+#oyun{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}#c{display:block;width:100%;height:100%}
+#para,#is,#balon{position:absolute;font-weight:700}
+#para{left:max(14px,var(--sol));top:max(14px,var(--ust));background:#fff6e2;color:#2f7d32;padding:9px 18px;border-radius:22px;font-size:20px;box-shadow:0 3px 0 #c98f35}
+#is{right:max(34px,var(--sag));bottom:max(34px,var(--alt));width:92px;height:92px;border-radius:50%;border:4px solid #fff6e2;background:#d23a30;color:#fff;font-size:24px;font-family:inherit;box-shadow:0 6px 18px #0007;transition:transform .12s,opacity .15s}#is:active{transform:scale(.92)}#is.yok{opacity:0;pointer-events:none}
+#nis{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fffc;box-shadow:0 0 3px #0008}#nis.var{width:14px;height:14px;margin:-7px;background:#ffcf4daa;border:2px solid #fff}
+#balon{left:0;top:0;background:#fff;color:#4a2412;padding:8px 14px;border-radius:16px;font-size:16px;white-space:nowrap;box-shadow:0 4px 14px #0005}#balon:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}#balon[hidden]{display:none}
+#kol{position:absolute;display:none;width:110px;height:110px;margin:-55px;border-radius:50%;background:#fff3;border:2px solid #fff6}#kol i{position:absolute;left:31px;top:31px;width:48px;height:48px;border-radius:50%;background:#fffb}
+</style></head><body>
+<div id="oyun"><canvas id="c"></canvas><div id="para">0 ₺</div><div id="balon" hidden></div><div id="nis"></div><div id="kol"><i></i></div><button id="is" class="yok"></button></div>
+<script src="lib/three.js"></script><script src="goz.js?v=1"></script></body></html>
