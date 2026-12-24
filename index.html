@@ -43,6 +43,7 @@ body,button{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-se
 @keyframes salla{0%,86%,100%{transform:none}89%{transform:rotate(-12deg)}92%{transform:rotate(12deg)}95%{transform:rotate(-7deg)}}@keyframes nabiz{50%{transform:scale(1.07);border-color:#ffcf4d}}
 .harita{border-radius:18px;overflow:hidden;aspect-ratio:3/2;margin:0 auto;max-width:100%}.basik .harita{height:262px}.basik #harita{width:132px;height:88px}
 #goz{position:fixed;right:max(12px,var(--sag));top:calc(62px + max(12px,var(--ust)));height:36px;padding:0 14px;font-size:14px;border:0;cursor:pointer;color:#4a2412}
+#pusula{position:fixed;right:max(12px,var(--sag));top:calc(108px + max(12px,var(--ust)));width:48px;height:48px;padding:0;border:0;border-radius:50%;cursor:pointer;background:#fff6e2;box-shadow:0 4px 0 #c98a3a}#pusula[hidden]{display:none}#pusula svg{display:block;width:100%;height:100%}
 #sol .bilgi{height:30px;padding:0 14px;font-size:14px;color:#fff;background:#b8600c;box-shadow:0 4px 0 #7a3f06}#sol #olayHap{background:#2f5fa8;box-shadow:0 4px 0 #1f3f78}#sol #olayHap.yarin{opacity:.8}
 #ozel{pointer-events:auto;border:0;cursor:pointer;height:38px;padding:0 15px;font-size:16px;white-space:nowrap;color:#4a2412;background:#ffcf4d;box-shadow:0 4px 0 #b8860b;font-variant-numeric:tabular-nums;z-index:3}#ozel[hidden]{display:none}#ozel.az{background:#d23a30;color:#fff;box-shadow:0 4px 0 #8d1f1a}
 .puan{display:flex;justify-content:center;gap:22px;margin-top:10px;font-size:16px}.puan b{display:block;font-size:40px;line-height:1;color:#e0a21a}.puan .yok{color:#a08a76}.puan .yok b{color:#c9b8a4}
@@ -92,6 +93,7 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <div id="kol"><i></i></div>
 <div id="ust"><button id="profil" aria-label="Nuri'nin profili"><canvas id="yuz" width="112" height="112"></canvas><i id="nokta" hidden>!</i></button><div class="hap" id="para">0 ₺</div><div class="hap" id="saat"></div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
 <button class="hap" id="goz">Nuri'nin gözü</button>
+<button id="pusula" aria-label="Ekranı eski yönüne çevir" hidden><svg viewBox="-24 -24 48 48"><path d="M0 -17L7 0H-7Z" fill="#d23a30"/><path d="M0 17L7 0H-7Z" fill="#c9b08a"/><circle r="3" fill="#4a2412"/></svg></button>
 <div id="sol"><div class="hap" id="seviye"><i id="sevCubuk"></i><span id="sevAd"></span></div><button class="hap" id="ozel" hidden></button><div class="hap bilgi" id="olayHap"></div><div class="hap bilgi" id="paketHap"></div></div>
 <button id="harita" aria-label="Harita"></button>
 <div id="ipucu"></div>
@@ -100,8 +102,8 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <div class="perde" id="perde"><div class="kart" id="kart"></div></div>
 </div>
 <script src="lib/three.js"></script>
-<script src="model.js?v=26"></script>
-<script src="oyun.js?v=26"></script>
+<script src="model.js?v=27"></script>
+<script src="oyun.js?v=27"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => k.update()).catch(() => { });</script>
 </body>
 </html>
