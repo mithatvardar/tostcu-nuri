@@ -10,7 +10,7 @@ const PISME = { nuri: 1.0, usta: 1.9 };          // bir ürün kaç saniyede haz
 const YIGIN = 8;                                 // tezgâhta en fazla kaç ürün birikir
 const TUVALET_UCRETI = { 1: 6, 2: 18, 3: 30, 4: 15 };
 const PAKET = { sure: 75, ara: 28, carpan: 1.5 };  // paket kaç saniyede yetişmeli, siparişler arası, fiyat katı
-const ZABITA = { ara: 170, uzak: 45 };           // baskınlar arası saniye, öbür şubedeki baskına yetişme süresi
+const OZEL = { sure: 60, garson: 20, hayran: 40, unlu: .6, gurme: 7, tekrar: 3, hizli: 20 };   // ünlü ve gurme kaç saniye bekler, son kaç saniyede garson devreye girer, hayranlar kaç saniye doldurur, ünlünün gelme ihtimali (günlük), gurme kaç günde bir, düşük puandan kaç gün sonra tekrar, en az kaç saniye kala servis hızlı sayılır
 const COP = .14;                                 // yemeğini bitiren müşteri ne sıklıkla çöp atar
 const LEKE = .16;                                // ne sıklıkla yere bir şey döker
 const KASA = { x: 1.9, z: 4.7, nuri: .35, kasiyer: .95, sabir: 14, enCok: 10 };   // yeri, bir hesabı kaç saniyede alırlar, bahşiş kaç saniye sonra azalır, en uzun sıra
@@ -168,7 +168,7 @@ const YUK_KAT = { 1: 1, 2: 3, 3: 6, 4: 6, 5: 10 }, yukFiyat = (s, kat = 1) => [1
 /* ---------- KAYIT ---------- */
 const NOLAR = [1, 2, 3, 4, 5];
 const BOS_SUBE = () => ({ acik: [], odenen: {}, kazanc: 0, gezildi: false, yuk: { gtepsi: 0, fiyat: 0, ekip: 0 } });
-const BOS_GUN = no => ({ no, saat: GUN.ac, ciro: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, musteri: 0, kizan: 0, ceza: 0, odul: 0 });
+const BOS_GUN = no => ({ no, saat: GUN.ac, ciro: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, musteri: 0, kizan: 0, odul: 0 });
 const BOS_KAYIT = () => ({ surum: 13, isletme: [], gun: BOS_GUN(1), rekor: 0, para: 0, sube: 1, subeler: { 1: BOS_SUBE(), 2: BOS_SUBE(), 3: BOS_SUBE(), 4: BOS_SUBE(), 5: BOS_SUBE() }, yuk: { hiz: 0, tepsi: 0 }, giysi: { ...ILK_GIYSI, al: [] }, ders: 0, servis: 0, paket: 0, seviye: 1 });
 let K = BOS_KAYIT();
 try {
@@ -241,7 +241,7 @@ function muzikAyar() { if (!sesci) return; sesUyandir(); muzikSes.gain.setTarget
 addEventListener('pointerup', sesUyandir);         // telefon araması gibi kesintiden sonra ses geri gelsin
 
 /* ---------- DÜKKÂN ---------- */
-const yeniO = () => ({ t: 0, hizli: false, arka: false, koltuk: [], masa: [], yer: [], gelinT: 12, sn: 0, tezgah: {}, musteri: [], garson: [], usta: [], ucan: [], buyuyen: [], sonraki: 1, sonAd: [], tuvalet: null, kasa: null, kasiyer: null, temizlikci: null, durak: null, paket: null, zabita: null, cop: [], kare: [], sallanan: [], toplanan: 0, olcT: 0 });
+const yeniO = () => ({ t: 0, hizli: false, arka: false, koltuk: [], masa: [], yer: [], gelinT: 12, sn: 0, tezgah: {}, musteri: [], garson: [], usta: [], ucan: [], buyuyen: [], sonraki: 1, sonAd: [], tuvalet: null, kasa: null, kasiyer: null, temizlikci: null, durak: null, paket: null, hayran: 0, pano: null, cop: [], kare: [], sallanan: [], toplanan: 0, olcT: 0 });
 let O = yeniO();                                   // bulunduğun şubede olan biten her şey
 const DUNYA = {};                                  // öbür şube burada bekler ve arka planda çalışmaya devam eder
 let engel = [], duvarlar = null, dunya = new THREE.Group();
@@ -560,6 +560,7 @@ function subeKur() {
   ekle(kasaYap(T().ahsap), KASA.x, KASA.z); O.kasa = { sira: [], t: 0 }; if (T().kuafor) kuaforKur(); else { masaKur('masa1'); tezgahKur(T().ana, T().anaX, undefined, T().adaZ); } for (const id of S().acik) ac(id, false); if (K.sube !== 1) durakKur(false);
   if (T().bufe || T().sahil || T().okey || T().kafe || T().kuafor) disKur();
   ekle(tabelaYap(T().ad, T().tente, T().ana), -6.6, 12.35); ekle(tabelaYap(T().ad, T().tente, T().ana, true), 0, -5.1);
+  ekle(panoYap(), 6.6, 12.4); O.pano = { x: 6.6, z: 12.4 }; if (K.onay && K.onay[K.sube]) onayKur();
   duvarKur(); kareleriKur();
 }
 
@@ -606,9 +607,9 @@ function paraYaz() {
   hap('para', Math.floor(K.para) + ' ₺'); hap('sevAd', 'Seviye ' + K.seviye); const a0 = SEVIYE_PUAN(K.seviye), g = Math.round((puan() - a0) / (SEVIYE_PUAN(K.seviye + 1) - a0) * 100) + '%'; if ($('sevCubuk').style.width !== g) $('sevCubuk').style.width = g;
   haritaYaz();
   const gn = K.gun, bitti = kapandi() && basladi && !dur && !iceride(); hap('saat', `${gn.no}. gün ${saatYaz(gn.saat)}`); $('saat').classList.toggle('gece', kapandi()); if ($('kapat').hidden === bitti) $('kapat').hidden = !bitti;
-  const p = O.paket && O.paket.s, q = O.zabita && O.zabita.hal === 'gel', k = q && kirliSay();
+  const p = O.paket && O.paket.s;
   const gl = T().kuafor && gelinBek(); hap('paketHap', gl ? `Gelin hazırlanıyor (${Math.ceil(gl.sure)})` : p ? `Paket: ${Object.entries(p.istek).filter(e => e[1]).map(([t, n]) => `${n} ${URUN[t]}`).join(', ')} (${Math.ceil(p.kalan)})` : '');
-  const uz = !q && uzakZabita(); hap('zabitaHap', q ? k ? `Zabıta! ${k} kirli yer var` : 'Zabıta! Her yer temiz' : uz ? `Zabıta ${uz.z.bek > 0 ? `geliyor (${Math.ceil(uz.z.bek)})` : 'denetliyor'}: ${TEMALAR[uz.no].ad}` : '');
+  hap('olayHap', R.kesinti ? `Elektrik yok! (${Math.ceil(R.kesinti.kalan)})` : gn.olay ? OLAYLAR[gn.olay].ad : K.olay && K.olay.id ? `Yarın: ${OLAYLAR[K.olay.id].ad}` : ''); $('olayHap').classList.toggle('yarin', !R.kesinti && !gn.olay); ozelKutu();
 }
 
 /* ---------- MÜŞTERİ ---------- */
@@ -630,19 +631,19 @@ function balonSil(m) { if (m.balon) { dunya.remove(m.balon); m.balon.material.ma
 const ISIM = ['Ayşe', 'Mert', 'Zeynep', 'Can', 'Elif', 'Emre', 'Defne', 'Kaan', 'Selin', 'Burak', 'Ece', 'Deniz', 'Hakan', 'Melis', 'Umut', 'Nazlı'];
 function musteriGel() {
   if (kapandi() || O.kasa.sira.length >= KASA.enCok || T().kafe && O.arka && !O.kasiyer) return; if (T().okey) return okeyGel(); if (T().kuafor) return kuaforGel();
-  const bos = O.koltuk.filter(k => !k.dolu && !k.kirliMi); if (!bos.length) return; const k = rs(bos), y = Math.random() < .5 ? -1 : 1;
-  const png = T().konuk && k.bahce && Math.random() < .7, ad = png ? T().konuk : rs(Object.keys(KISILER).filter(a => !O.sonAd.includes(a))), r = Math.random() * 3 | 0,
-    m = kisiYap(kopya(ad + (png ? '' : r), () => png ? penguen(ad === 'marti') : karakter({ ...KISILER[ad], govde: KIYAFET[ad][r], ortu: KISILER[ad].ortu && ORTU[r] })), y * 13, 13.4, 2.7 + Math.random() * .5);
-  O.sonAd = [...O.sonAd, ad].slice(-3); m.koltuk = k; m.hal = 'gel'; m.istek = { [T().ana]: 1 + (Math.random() < .4) + (png ? 1 : 0), [T().yan]: O.tezgah[T().yan] && Math.random() < .5 ? 1 : 0 }; m.siparis = { ...m.istek }; m.kalan = SABIR; k.dolu = m; O.musteri.push(m);
-  if (T().kafe) { m.isim = rs(ISIM.filter(a => !O.musteri.some(b => b !== m && b.isim === a)).concat(ISIM[0])); m.laptop = Math.random() < KAFE.laptop; sirayaGir(m); } else git(m, k.x, k.z);   // kafede önce kasada sipariş verilir
+  const bos = O.koltuk.filter(k => !k.dolu && !k.kirliMi && !(k.bahce && olayMi('yagmur'))); if (!bos.length) return; const okul = K.sube === 1 && olayMi('okul') && olayCarpan() < 1 && Math.random() < .75, k = rs(bos), y = Math.random() < .5 ? -1 : 1;
+  const png = !okul && T().konuk && k.bahce && Math.random() < .7, ad = png ? T().konuk : rs(Object.keys(KISILER).filter(a => !O.sonAd.includes(a))), r = Math.random() * 3 | 0,
+    m = kisiYap(okul ? kopya('okullu' + r, () => okulluYap(r)) : kopya(ad + (png ? '' : r), () => png ? penguen(ad === 'marti') : karakter({ ...KISILER[ad], govde: KIYAFET[ad][r], ortu: KISILER[ad].ortu && ORTU[r] })), y * 13, 13.4, 2.7 + Math.random() * .5);
+  O.sonAd = [...O.sonAd, ad].slice(-3); m.koltuk = k; m.hal = 'gel'; m.istek = { [T().ana]: 1 + (Math.random() < .4) + (png ? 1 : 0), [T().yan]: O.tezgah[T().yan] && Math.random() < (olayMi('sicak') && K.sube < 3 ? .95 : .5) ? 1 : 0 }; if (olayMi('sicak') && K.sube < 3 && m.istek[T().yan] && Math.random() < .4) m.istek[T().yan] = 2; m.kalan = SABIR; k.dolu = m; O.musteri.push(m); if (olayMi('sinav') && K.sube === 3) m.istek[T().ana] = 2 + (Math.random() < .5); m.siparis = { ...m.istek };
+  if (T().kafe) { m.isim = rs(ISIM.filter(a => !O.musteri.some(b => b !== m && b.isim === a)).concat(ISIM[0])); m.laptop = Math.random() < (olayMi('sinav') ? .7 : KAFE.laptop); sirayaGir(m); } else git(m, k.x, k.z);   // kafede önce kasada sipariş verilir
 }
 /* ---------- KAHVEHANE ---------- */
 // Dört dayı birlikte gelir, okey oynarken durmadan çay ister. El bitince kaybeden masanın hesabını öder.
 function okeyGel() {
-  const bos = O.masa.filter(g => !g.m && !g.k.some(k => k.dolu || k.kirliMi)); if (!bos.length) return; const g = rs(bos), y = Math.random() < .5 ? -1 : 1; g.sure = OKEY.oyun * (.8 + Math.random() * .4);
+  const bos = O.masa.filter(g => !g.m && !g.k.some(k => k.dolu || k.kirliMi || k.bahce && olayMi('yagmur'))); if (!bos.length) return; const g = rs(bos), y = Math.random() < .5 ? -1 : 1; g.sure = OKEY.oyun * (.8 + Math.random() * .4);
   g.m = g.k.map((k, i) => { const r = Math.random() * 3 | 0, ad = Object.keys(DAYILAR)[(i + r) % 4], m = kisiYap(kopya('dayi' + ad + r, () => karakter({ ...DAYILAR[ad], govde: KIYAFET[ad][r] })), y * (12.6 + (i >> 1)), 13 + (i % 2) * .8, 2.3 + Math.random() * .5); Object.assign(m, { koltuk: k, grup: g, hal: 'gel', borc: 0, bahsis: 0, faz: i * 1.7, ara: 3 + i * 3 + Math.random() * 6 }); k.dolu = m; git(m, k.x, k.z); O.musteri.push(m); return m; });
 }
-const cayAra = () => OKEY.ara[0] + Math.random() * (OKEY.ara[1] - OKEY.ara[0]);
+const cayAra = () => (OKEY.ara[0] + Math.random() * (OKEY.ara[1] - OKEY.ara[0])) * olayCarpan();
 function dayiGuncelle(m, d) {
   const g = m.grup, k = m.koltuk; m.isli = false;
   if (m.hal === 'gel') { if (yuru(m, d)) { m.hal = 'oyna'; m.oturur = true; m.don = k.don; } }
@@ -656,7 +657,7 @@ function dayiGuncelle(m, d) {
 function elBitti(g) {
   const l = g.m, y = Math.random() * 4 | 0, kay = l[y], kazan = l[(y + 1) % 4], borc = l.reduce((n, m) => n + m.borc, 0), bahsis = l.reduce((n, m) => n + m.bahsis, 0); g.m = null;
   for (const m of l) { m.koltuk.dolu = null; m.koltuk.tut = null; m.grup = null; m.oturur = false; m.isli = false; m.borc = m.bahsis = 0; }
-  const k = g.k[0]; k.kirliMi = k.kirli.visible = true; k.temiz = 0; if (O.tuvalet && Math.random() < (COP + LEKE) * 1.6) copAt(k.mx + (Math.random() - .5), k.mz + 1.6, Math.random() < .5);
+  const k = g.k[0]; k.kirliMi = k.kirli.visible = true; k.temiz = 0; if (O.tuvalet && Math.random() < (COP + LEKE) * 1.6 * kirC()) copAt(k.mx + (Math.random() - .5), k.mz + 1.6, Math.random() < .5);
   yaz('Okey!', kazan.x, 2.4, kazan.z); cal('ding'); kay.borc = borc; kay.bahsis = bahsis;
   for (const m of l) { const w = O.tuvalet; if (m === kay && borc) { yaz('Hesap bende…', m.x, 2.4, m.z); sirayaGir(m); } else if (w && !w.dolu && !w.kirliMi && Math.random() < .3) { w.dolu = m; m.hal = 'wcye'; git(m, w.x, w.z); } else cik(m); }
 }
@@ -706,7 +707,7 @@ function kuaforGel() {
 function yereGec(m, y) { m.yer = y; y.dolu = m; m.hal = 'koltuga'; m.oturur = false; balonSil(m); git(m, y.x, y.z); }
 function kuaforMusteri(m, d) {
   const k = m.koltuk, y = m.yer, kiz = s => { K.gun.kizan++; yaz(s, m.x, 2.4, m.z); cal('thud'); };
-  if (m.hal === 'gel') { if (yuru(m, d)) { m.hal = 'bekle'; m.oturur = true; m.don = k.don; m.ist = 1.5 + Math.random() * 4; balonCiz(m); } }
+  if (m.hal === 'gel') { if (yuru(m, d)) { m.hal = 'bekle'; m.oturur = true; m.don = k.don; m.ist = m.ozel ? 0 : 1.5 + Math.random() * 4; balonCiz(m); } }
   else if (m.hal === 'bekle') {
     m.kalan -= d; if (m.ist > 0 && (m.ist -= d) <= 0 && !(O.arka && !O.garson.length)) { if (Math.random() < .75) m.istek.cay = 1; if (Math.random() < .55 || !m.istek.cay) m.istek[Math.random() < .5 ? 'tost' : 'kurabiye'] = 1; }
     balonCiz(m); const b = O.yer.find(y => y.tur === m.yt && !y.dolu);
@@ -715,11 +716,11 @@ function kuaforMusteri(m, d) {
   } else if (m.hal === 'koltuga') {
     if (yuru(m, d)) { m.hal = 'koltukta'; m.is = 0; m.oran = 0; m.im = ''; m.oturur = y.tur === 'koltuk'; m.don = y.don; m.kalan = Math.max(m.kalan, 25); if (y.tur === 'gelin') { const [a, b] = KUAFOR.gelin; m.sure = m.top = O.arka ? 62 : a + Math.random() * (b - a); yaz('Gelin geldi, düğüne yetiştir!', 0, 0, 0, true); cal('ding'); } const g = { koltuk: onlukGeo, cilt: maskeGeo, masaj: havluGeo }[y.tur]; if (g) { m.ortu = esya(g); m.m.add(m.ortu); } balonCiz(m); }
   } else if (m.hal === 'koltukta') {
-    const nuri = Math.hypot(N.x - y.x, N.z - y.z) < (y.tur === 'koltuk' ? 1.45 : 1.75), u = y.sabit || O.usta.find(u => u.yer === y && !u.yol.length), h = (nuri ? 1 : 0) + (u ? (1 + .18 * S().yuk.ekip) / KUAFOR.usta : 0); y.calis = h; if (nuri) y.nuri = O.t;
+    const nuri = Math.hypot(N.x - y.x, N.z - y.z) < (y.tur === 'koltuk' ? 1.45 : 1.75), u = y.sabit || O.usta.find(u => u.yer === y && !u.yol.length), h = (nuri ? 1 : 0) + (u ? (1 + .18 * S().yuk.ekip) / KUAFOR.usta * (R.kesinti ? .3 : 1) : 0); y.calis = h; if (m.ozel && h) m.elSn = (m.elSn || 0) + (nuri ? d : -d); if (nuri) y.nuri = O.t;
     if (h) { m.is += h * d / HIZMET[m.hizmet]; m.oran = Math.min(1, m.is); } else m.kalan -= d; balonCiz(m); if (y.g) y.g.rotation.y = m.m.rotation.y;
     if (m.is >= 1) kuaforBitti(m, y);
     else if (m.hizmet === 'gelin' ? (m.sure -= d) <= 0 : m.kalan <= 0) { kiz(m.hizmet === 'gelin' ? 'Düğüne geç kaldım!' : 'Kimse yok mu?'); kalk(m, y); cik(m); }
-  } else { if (y.g) y.g.rotation.y = m.m.rotation.y; if ((m.bak -= d) <= 0) { kalk(m, y); sirayaGir(m); } }
+  } else { if (y.g) y.g.rotation.y = m.m.rotation.y; if ((m.bak -= d) <= 0) { kalk(m, y); m.ozel ? cik(m) : sirayaGir(m); } }
   canlandir(m, d, .8);
   // yatakta uzanır, podyumda yüksekte durur
   const yat = y && y.yatar && (m.hal === 'koltukta' || m.hal === 'bak'); m.m.rotation.x = yat ? -Math.PI / 2 : 0; if (yat) { m.m.rotation.y = m.don; m.m.position.y = .93; } else if (y && y.yuk && m.hal !== 'koltuga') m.m.position.y += y.yuk;
@@ -729,30 +730,33 @@ function kuaforBitti(m, y) {
   const h = m.hizmet; m.hal = 'bak'; m.bak = y.yatar ? .5 : 1.5; if (!y.yatar) m.don = 0; balonSil(m); K.gun.musteri++; K.servis += { cilt: 2, masaj: 2, gelin: 4 }[h] || 1;
   if (m.ortu && y.tur === 'koltuk') { m.m.remove(m.ortu); m.ortu = null; }
   if (h === 'sac') sacTak(m, sacGeo(m.erkek ? 'kisa' : 'kut', m.renk)); if (h === 'fon') sacTak(m, sacGeo('fon', m.renk)); if (h === 'boya') sacTak(m, sacGeo(m.erkek ? 'kisa' : 'duz', rs(BOYA))); if (h === 'gelin') sacTak(m, sacGeo('gelin', m.renk)); if (m.sakalM) { m.m.remove(m.sakalM); m.sakalM = null; }
+  if (m.ozel) { m.elNuri = m.elSn > 0; ozelOde(m); cal('ding'); return; }
   const t = tutar(m); m.borc = Math.round(t); m.bahsis = h === 'gelin' ? t * .3 * m.sure / m.top : t * (.2 * m.keyif + .1 * m.ikram);
   yaz(h === 'gelin' ? 'Dünyanın en güzel gelini!' : rs(['Çok yakıştı!', 'Sıhhatler olsun!', 'Bayıldım!', 'On yaş gençleştim!']), m.x, 2.5, m.z); cal('ding'); if ((h === 'sac' || h === 'sakal') && Math.random() < .5) copAt(y.x + (Math.random() - .5) * .8, y.z + 1, 'sac');
 }
 function kuaforGuncelle(d) {
   for (const u of O.usta) {
     const var_ = u.yer && u.yer.dolu && (u.yer.dolu.hal === 'koltuga' || u.yer.dolu.hal === 'koltukta'); u.hiz = 2.8 * (1 + .18 * S().yuk.ekip);
-    if (!var_) { u.yer = null; const y = O.yer.filter(y => !y.sabit && y.dolu && y.dolu.hal !== 'bak' && !O.usta.some(b => b.yer === y)).sort((a, b) => (O.t - (a.nuri ?? -9) < 1) - (O.t - (b.nuri ?? -9) < 1) || a.dolu.sn - b.dolu.sn)[0]; if (y) { u.yer = y; git(u, y.ux, y.uz); } }
+    if (!var_) { u.yer = null; const y = O.yer.filter(y => !y.sabit && y.dolu && y.dolu.hal !== 'bak' && garsonBakar(y.dolu) && !O.usta.some(b => b.yer === y)).sort((a, b) => (O.t - (a.nuri ?? -9) < 1) - (O.t - (b.nuri ?? -9) < 1) || a.dolu.sn - b.dolu.sn)[0]; if (y) { u.yer = y; git(u, y.ux, y.uz); } }
     const vardi = yuru(u, d); u.isli = !!(vardi && u.yer && u.yer.dolu && u.yer.dolu.hal === 'koltukta'); if (vardi && u.yer) u.don = -Math.PI / 2; canlandir(u, d);
   }
   for (const y of O.yer) if (y.sabit) { y.sabit.isli = !!(y.dolu && y.dolu.hal === 'koltukta'); canlandir(y.sabit, d); }
   const g = O.yer.find(y => y.tur === 'gelin');    // gelinler randevuyla gelir
-  if (g && !g.dolu && !kapandi() && (O.gelinT -= d) <= 0) { O.gelinT = KUAFOR.ara * (.8 + Math.random() * .5); const m = kuaforKisi('gelin', false); m.keyif = 1; yereGec(m, g); }
+  if (g && !g.dolu && !kapandi() && (O.gelinT -= d) <= 0) { O.gelinT = KUAFOR.ara * (.8 + Math.random() * .5) * (olayMi('dugun') ? .12 : 1); const m = kuaforKisi('gelin', false); m.keyif = 1; yereGec(m, g); }
 }
 const tutar = m => Object.entries(m.siparis).reduce((a, [t, n]) => a + n * FIYAT[t], 0) * (1 + (T().fiyatArt || .2) * S().yuk.fiyat);
+const kirC = () => olayMi('yagmur') ? 2 : 1;       // yağmurda içeri çamur taşınır
 function cik(m) { m.hal = 'git'; m.oturur = false; balonSil(m); git(m, (Math.random() < .5 ? -1 : 1) * 13, 13.4); }
 function servisEt(k, kisi, tur) {                  // eldeki ürünü müşteriye ver
-  const m = k.dolu; kisi.elde.splice(kisi.elde.lastIndexOf(tur), 1); elCiz(kisi); m.istek[tur]--; cal('pop');
+  const m = k.dolu; kisi.elde.splice(kisi.elde.lastIndexOf(tur), 1); elCiz(kisi); m.istek[tur]--; cal('pop'); if (m.ozel) m.elNuri = m.elNuri !== false && kisi === N;
   ucur(ESYA[tur].geo, [kisi.x, 1.2, kisi.z], [k.tx, .8, k.tz]);
   if (m.hizmet) { m.kalan += KUAFOR.ikram; m.ikram++; yaz(m.ikram > 1 ? 'Elinize sağlık!' : 'Sağ ol!', m.x, 2.4, m.z); balonCiz(m); return; }
-  if (!toplam(m)) { m.hal = 'ye'; m.sure = m.laptop ? KAFE.uzun : YEME; m.mutluluk = m.kalan / SABIR; balonSil(m); m.tabak = Object.entries(m.siparis).flatMap(([t, n]) => Array(n).fill(t)).map((t, i) => { const e = esya(ESYA[t].geo); e.position.set(k.tx, .78 + (t === T().ana ? i * .2 : 0), k.tz + (t === T().yan && k.yon ? -.3 : 0)); dunya.add(e); return e; }); K.servis += m.grup ? .5 : 1;
-    if (m.isim) { yaz(`${m.isim}!`, k.x, 2.3, k.z); const b = Math.round(tutar(m) * .3 * m.mutluluk); if (b) tahsil(b); if (m.laptop) { const e = esya(laptopGeo); e.position.set(k.tx, .78, k.tz + .22); e.rotation.y = k.don + Math.PI; dunya.add(e); m.tabak.push(e); } } }
+  if (!toplam(m)) { m.hal = 'ye'; m.servisKalan = m.kalan; m.sure = m.ozel === 'gurme' ? 10 : m.laptop ? KAFE.uzun : YEME; m.mutluluk = m.kalan / SABIR; balonSil(m); m.tabak = Object.entries(m.siparis).flatMap(([t, n]) => Array(n).fill(t)).map((t, i) => { const e = esya(ESYA[t].geo); e.position.set(k.tx, .78 + (t === T().ana ? i * .2 : 0), k.tz + (t === T().yan && k.yon ? -.3 : 0)); dunya.add(e); return e; }); K.servis += m.grup ? .5 : 1;
+    if (m.isim) { yaz(`${m.isim}!`, k.x, 2.3, k.z); const b = Math.round(tutar(m) * .3 * m.mutluluk * temizlik()); if (b) tahsilEt(b); if (m.laptop) { const e = esya(laptopGeo); e.position.set(k.tx, .78, k.tz + .22); e.rotation.y = k.don + Math.PI; dunya.add(e); m.tabak.push(e); } } }
 }
 function musteriGuncelle(m, d) {
   if (m.hizmet && m.hal !== 'sira' && m.hal !== 'git') { kuaforMusteri(m, d); return; }
+  if (m.ozel && !m.hizmet) { ozelGuncelle(m, d); return; }
   const k = m.koltuk; if (m.grup) { dayiGuncelle(m, d); canlandir(m, d, .8); return; }
   if (m.hal === 'gel') { if (yuru(m, d)) { m.hal = 'bekle'; m.oturur = true; m.don = k.yon < 0 ? Math.PI / 2 : -Math.PI / 2; balonCiz(m); } }
   else if (m.hal === 'bekle') { m.kalan -= d; balonCiz(m); if (m.kalan <= 0) { K.gun.kizan++; yaz('Çok bekledim!', m.x, 2.4, m.z); cal('thud'); k.dolu = null; k.tut = null; cik(m); } }
@@ -760,7 +764,7 @@ function musteriGuncelle(m, d) {
     m.isli = true; if ((m.sure -= d) <= 0) {
       K.gun.musteri++; m.isli = false; m.tabak.forEach(e => dunya.remove(e));
       if (!m.odedi) { const t = tutar(m); m.borc = Math.round(t); m.bahsis = t * .3 * m.mutluluk; }
-      k.dolu = null; k.tut = null; k.kirliMi = k.kirli.visible = true; k.temiz = 0; const w = O.tuvalet; if (w) { const s = Math.random(); if (s < COP + LEKE) copAt(k.x + (Math.random() - .5), k.z + .95, s >= COP); }
+      k.dolu = null; k.tut = null; k.kirliMi = k.kirli.visible = true; k.temiz = 0; const w = O.tuvalet; if (w) { const s = Math.random() / kirC(); if (s < COP + LEKE) copAt(k.x + (Math.random() - .5), k.z + .95, s >= COP); }
       if (w && !w.dolu && !w.kirliMi && Math.random() < .45) { w.dolu = m; m.hal = 'wcye'; m.oturur = false; git(m, w.x, w.z); } else m.odedi ? cik(m) : sirayaGir(m);
     }
   }
@@ -779,7 +783,7 @@ function temizle(y, d) { if ((y.temiz += d) < .7) return false; y.kirliMi = fals
 function tezgahGuncelle(t, d) {
   if (t.ikram) return ikramGuncelle(t, d);
   const nuriVar = Math.hypot(N.x - t.x, N.z - t.onZ) < 1.25; t.nuriVar = nuriVar;
-  const hiz = (nuriVar ? 1 / PISME.nuri : 0) + (t.usta ? (1 + .2 * S().yuk.ekip) / PISME.usta : 0);
+  const hiz = ((nuriVar ? 1 / PISME.nuri : 0) + (t.usta ? (1 + .2 * S().yuk.ekip) / PISME.usta : 0)) * (R.kesinti ? .25 : 1);
   if (t.ustaK) { t.ustaK.isli = t.adet < YIGIN; t.ustaK.don = 0; canlandir(t.ustaK, d); }
   if (hiz && t.adet < YIGIN) { if (nuriVar && t.ilerle === 0 && t.tur === T().ana) cal('sizzle'); t.ilerle += hiz * d; if (t.ilerle >= 1) { t.ilerle = 0; t.adet++; if (nuriVar) cal('ding'); } }
   t.y.forEach((e, i) => e.visible = i < t.adet);
@@ -788,11 +792,11 @@ function tezgahGuncelle(t, d) {
 
 /* ---------- GARSON ---------- */
 // bekleyen siparişlerden, garsonların elinde olmayanların sayısı
-const eksik = tur => O.koltuk.reduce((n, k) => n + (k.dolu && k.dolu.hal === 'bekle' ? k.dolu.istek[tur] : 0), 0) - O.garson.reduce((n, g) => n + g.elde.filter(t => t === tur).length, 0);
+const eksik = tur => O.koltuk.reduce((n, k) => n + (k.dolu && k.dolu.hal === 'bekle' && garsonBakar(k.dolu) ? k.dolu.istek[tur] : 0), 0) - O.garson.reduce((n, g) => n + g.elde.filter(t => t === tur).length, 0);
 function garsonGuncelle(g, d) {
   g.hiz = 3.2 * (1 + .18 * S().yuk.ekip); const kap = 3 + 2 * S().yuk.gtepsi, birak = () => { if (g.is && g.is.y && g.is.y.tut === g) g.is.y.tut = null; g.is = null; g.yol = []; };
   if (!g.is) {
-    const bekleyen = O.koltuk.filter(k => k.dolu && k.dolu.hal === 'bekle' && (!k.tut || k.tut === g)).sort((a, b) => a.dolu.kalan - b.dolu.kalan);
+    const bekleyen = O.koltuk.filter(k => k.dolu && k.dolu.hal === 'bekle' && garsonBakar(k.dolu) && (!k.tut || k.tut === g)).sort((a, b) => a.dolu.kalan - b.dolu.kalan);
     // yakındakine öncelik ver ama sabrı azalanı da unutma
     const uz = (p, q = g) => Math.hypot(p.x - q.x, p.z - q.z), puanla = k => k.dolu.kalan * .45 + uz(k), ver = bekleyen.filter(k => g.elde.some(t => k.dolu.istek[t])).sort((a, b) => puanla(a) - puanla(b))[0];
     const kirli = [...O.koltuk, O.temizlikci ? null : O.tuvalet].filter(k => k && k.kirliMi && !k.tut).sort((a, b) => uz(a) - uz(b))[0];
@@ -818,7 +822,7 @@ function garsonGuncelle(g, d) {
 
 /* ---------- KASA ---------- */
 const siraYeri = i => { const c = i / 7 | 0, r = i % 7; return [KASA.x - .85 - c * .9, KASA.z - (c % 2 ? 6 - r : r) * .78]; };   // kapıdan içeri doğru, dolunca yılan gibi kıvrılır
-const hesap = m => m.isim ? Math.round(tutar(m)) : m.borc + Math.round(m.bahsis * Math.max(0, 1 - Math.max(0, m.sirada - KASA.sabir) / 30));
+const hesap = m => m.isim ? Math.round(tutar(m)) : m.borc + Math.round(m.bahsis * temizlik() * Math.max(0, 1 - Math.max(0, m.sirada - KASA.sabir) / 30));
 function sirayaGir(m) { m.hal = 'sira'; m.oturur = false; m.no = -1; m.sirada = 0; O.kasa.sira.push(m); }
 function siradanCik(m) { O.kasa.sira = O.kasa.sira.filter(a => a !== m); m.koltuk.dolu = null; cik(m); }   // sipariş vermeden giden kafe müşterisi
 function tahsil(n) { K.para += n; K.gun.ciro[K.sube] += n; O.toplanan += n; }
@@ -827,7 +831,7 @@ function kasaGuncelle(d) {
   if (c) { c.yuruyor = false; c.isli = !!var_; c.don = -Math.PI / 2; canlandir(c, d); }
   if (!var_) { k.t = 0; return; }
   k.t += d * ((nuri ? 1 / KASA.nuri : 0) + (c ? (1 + .18 * S().yuk.ekip) / KASA.kasiyer : 0)); if (k.t < 1) return;
-  k.t = 0; const n = hesap(m); tahsil(n); k.sira.shift(); if (m.isim) { m.odedi = true; m.hal = 'gel'; git(m, m.koltuk.x, m.koltuk.z); } else cik(m); cal('kasa'); yaz(`+${n} ₺`, KASA.x, 1.9, KASA.z); for (let i = 0; i < 3; i++) ucur(paraGeo, [m.x, 1.1 + i * .1, m.z], [KASA.x, 1.2, KASA.z]); if (K.ders === 2) K.ders = 3;
+  k.t = 0; const n = tahsilEt(hesap(m)); if (m.bahsis && kirliSay() > 3 && Math.random() < .35) yaz('Burası kirli, az bahşiş!', m.x, 2.6, m.z); k.sira.shift(); if (m.isim) { m.odedi = true; m.hal = 'gel'; git(m, m.koltuk.x, m.koltuk.z); } else cik(m); cal('kasa'); yaz(`+${n} ₺`, KASA.x, 1.9, KASA.z); for (let i = 0; i < 3; i++) ucur(paraGeo, [m.x, 1.1 + i * .1, m.z], [KASA.x, 1.2, KASA.z]); if (K.ders === 2) K.ders = 3;
 }
 
 /* ---------- TEMİZLİKÇİ ---------- */
@@ -872,7 +876,8 @@ function subeDegis(no = digeri()) {                // ekran kararınca çalış�
   O.nuriElde = N.elde; O.arka = true; sahne.remove(dunya); sakla();
   if (DUNYA[no]) tak(no); else { K.sube = no; subeKur(); }
   O.arka = false; sahne.add(dunya); if (!S().gezildi && TAKIM.some(t => t.sube === K.sube)) bildir(`Hediye: ${TAKIM.find(t => t.sube === K.sube).ad} takımı, profiline bak`, 'fanfare'); S().gezildi = true; if (G.ic) G.ic.visible = G.acik; gokAyar();
-  N.elde = O.nuriElde || []; elCiz(N); for (const m of [...O.musteri, O.paket && O.paket.s]) if (m) m.im = '';
+  N.elde = (O.nuriElde || []).filter(t => Object.values(O.tezgah).some(e => e.tur === t)); elCiz(N);   // bu dükkânda satılmayan elde kalmaz
+  for (const m of [...O.musteri, O.paket && O.paket.s]) if (m) m.im = '';
   [N.x, N.z] = [1.4, 13.2]; N.don = G.yon = Math.PI; kareleriKur(); kaydet();
 }
 function subeGec(no) {
@@ -886,25 +891,24 @@ function subeGec(no) {
 const YER = { 1: [56, 138], 2: [240, 132], 3: [84, 62], 4: [160, 84], 5: [148, 152] }, siradaki = () => K.isletme.length;
 const secenek = () => ISLETME.no.filter(no => !K.isletme.includes(no) && (no !== 5 || siradaki())), acilis_ = no => ISLETME[no === 5 ? 'kuafor' : 'fiyat'][siradaki()], enUcuz = () => Math.min(...secenek().map(acilis_));
 const isletmeHazir = () => ikiSube() && siradaki() < 3 && K.seviye >= ISLETME.seviye[siradaki()];
-const uzakZabita = () => { for (const no of digerleri()) { const z = DUNYA[no] && DUNYA[no].O.zabita; if (z && z.hal === 'gel') return { no, z }; } return null; };
 const kasadaki = no => no === K.sube ? masadaki(O) : DUNYA[no] ? masadaki(DUNYA[no].O) : 0;
 function haritaSvg(buyuk) {
-  const u = uzakZabita(), boy = buyuk ? 13 : 24, yazi = (x, y, m, r = '#fff', b = boy) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${b}" fill="${r}" stroke="#3a1c10" stroke-width="${b / 4}" stroke-linejoin="round" paint-order="stroke">${m}</text>`;
+  const u = ozelBekler(), boy = buyuk ? 13 : 24, yazi = (x, y, m, r = '#fff', b = boy) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${b}" fill="${r}" stroke="#3a1c10" stroke-width="${b / 4}" stroke-linejoin="round" paint-order="stroke">${m}</text>`;
   let h = '<path d="M0 0H300V200H0z" fill="#b5d69a"/><path d="M216 0C200 50 232 90 214 140C206 170 222 185 218 200H300V0z" fill="#f0dca6"/><path d="M262 0C250 45 276 85 262 130C254 165 270 180 264 200H300V0z" fill="#52b7cc"/><path d="M56 138L160 84L240 132M56 138L148 152L240 132M84 62L160 84M56 138L84 62" fill="none" stroke="#fff6e2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
   for (const [x, y] of [[22, 90], [26, 184], [96, 184], [192, 34], [140, 26], [200, 178]]) h += `<circle cx="${x}" cy="${y}" r="9" fill="#5f9a4a"/><circle cx="${x + 7}" cy="${y + 5}" r="6" fill="#75b05a"/>`;
   for (const no of NOLAR) {
     const [x, y] = YER[no], a = subeAcik(no), bura = no === K.sube, yeni = !a && isletmeHazir() && secenek().includes(no), z = u && u.no === no, r = buyuk ? 15 : 19;
-    h += `<g ${a || no > 2 ? `data-no="${no}" style="cursor:pointer"` : ''}><circle cx="${x}" cy="${y}" r="${r + 13}" fill="transparent"/>${bura || z || yeni ? `<circle class="halka" cx="${x}" cy="${y}" r="${r + 5}" fill="${z ? '#d23a30' : yeni ? '#ffcf4d' : '#fff'}"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${a ? TEMALAR[no].tente : yeni ? '#2f7d32' : '#8b8b86'}" stroke="#fff6e2" stroke-width="3"/>`;
+    h += `<g ${a || no > 2 ? `data-no="${no}" style="cursor:pointer"` : ''}><circle cx="${x}" cy="${y}" r="${r + 13}" fill="transparent"/>${bura || z || yeni ? `<circle class="halka" cx="${x}" cy="${y}" r="${r + 5}" fill="${z || yeni ? '#ffcf4d' : '#fff'}"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${a ? TEMALAR[no].tente : yeni ? '#2f7d32' : '#8b8b86'}" stroke="#fff6e2" stroke-width="3"/>`;
     h += a ? `<path d="M${x - 8} ${y - 1}L${x} ${y - 9}L${x + 8} ${y - 1}V${y + 8}H${x - 8}z" fill="#fff6e2"/>` : yeni ? yazi(x, y + 7, '?', '#fff', 20) : `<path d="M${x - 4} ${y - 1}V${y - 4}a4 4 0 0 1 8 0V${y - 1}" fill="none" stroke="#fff6e2" stroke-width="2.5"/><rect x="${x - 6}" y="${y - 1}" width="12" height="9" rx="2" fill="#fff6e2"/>`;
     if (a) h += yazi(x, y - r - 7, kasadaki(no) + ' ₺', '#ffe066', boy + 1);
-    if (buyuk) h += yazi(x, y + r + 14, a ? TEMALAR[no].ad : yeni ? 'Yeni işletme' : no > 2 ? siradaki() < 3 ? `Seviye ${ISLETME.seviye[no === 5 && !siradaki() ? 1 : siradaki()]}` : '' : '', '#fff', 11.5) + (bura ? yazi(x, y + r + 27, 'Buradasın', '#d9f5c9', 10.5) : z ? yazi(x, y + r + 27, 'Zabıta!', '#ffb3a8', 10.5) : '');
+    if (buyuk) h += yazi(x, y + r + 14, a ? TEMALAR[no].ad : yeni ? 'Yeni işletme' : no > 2 ? siradaki() < 3 ? `Seviye ${ISLETME.seviye[no === 5 && !siradaki() ? 1 : siradaki()]}` : '' : '', '#fff', 11.5) + (bura ? yazi(x, y + r + 27, 'Buradasın', '#d9f5c9', 10.5) : z ? yazi(x, y + r + 27, u.tur === 'unlu' ? 'Ünlü burada!' : 'Gurme burada!', '#ffe066', 10.5) : '');
     h += '</g>';
   }
   return `<svg viewBox="0 0 300 200" aria-hidden="true">${h}</svg>`;
 }
 let haritaIm = '', haritaT = 0;
 function haritaYaz() {
-  const n = performance.now(); if (n - haritaT < 400) return; haritaT = n; const v = ikiSube(), u = v && uzakZabita(), b = $('harita');
+  const n = performance.now(); if (n - haritaT < 400) return; haritaT = n; const v = ikiSube(), u = v && ozelBekler(), b = $('harita');
   const im = v ? [K.sube, K.isletme, isletmeHazir(), u && u.no, ...[1, ...digerleri(), K.sube].map(kasadaki)].join() : 'kilit'; if (im === haritaIm) return; haritaIm = im;
   b.innerHTML = haritaSvg(false) + (v ? '' : '<svg class="kilit" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 19V13a7 7 0 0 1 14 0V19" fill="none" stroke="#fff6e2" stroke-width="4"/><rect x="8" y="18" width="24" height="17" rx="4" fill="#ffcf4d"/><circle cx="20" cy="25" r="2.6" fill="#4a2412"/><path d="M20 25V30" stroke="#4a2412" stroke-width="2.6"/></svg>');
   b.classList.toggle('kilitli', !v); b.classList.toggle('acil', !!u); b.classList.toggle('yeni', v && (digerleri().some(no => !K.subeler[no].gezildi) || isletmeHazir() && K.para >= enUcuz()));
@@ -956,35 +960,119 @@ function paketGuncelle(p, d) {
   }
 }
 
-/* ---------- ÇÖP VE ZABITA ---------- */
-const R = { zab: ZABITA.ara, gecis: false, silindi: false };   // şube değişince de sürer
+/* ---------- ÇÖP VE TEMİZLİK ---------- */
+const R = { gecis: false, silindi: false, kesinti: null, ozel: null, sonuc: null };   // şube değişince de sürer
 function copAt(x, z, leke) { if (O.cop.length >= 6 || kapali(x, z, .3)) return; const m = esya(leke === 'sac' ? sacCopGeo : leke ? lekeGeo : copGeo); if (leke) m.castShadow = false; m.position.set(x, .02, z); m.rotation.y = Math.random() * 6; dunya.add(m); O.cop.push({ x, z, m, leke, temiz: 0 }); }
 function copSil(c) { O.cop = O.cop.filter(e => e !== c); dunya.remove(c.m); cal('slide'); yaz(c.leke === 'sac' ? 'Süpürüldü' : c.leke ? 'Silindi' : 'Toplandı', c.x, 1, c.z); }
 const kirliSay = () => O.cop.length + O.koltuk.filter(k => k.kirliT > 6).length + (O.tuvalet && O.tuvalet.kirliMi ? 1 : 0);
-function zabitaGel(bek = 8) {
-  const z = O.zabita = kisiYap(zabitaYap(), 14, 13.4, 2.4); z.hal = 'gel'; z.bek = bek; z.sira = [[0, 4.6], ...(O.tuvalet ? [[-8.2, .8]] : []), [0, -.6]]; z.bak = 0;
-  for (let i = 0, n = 0; i < 30 && n < 3; i++) { const e = O.cop.length; copAt(-6 + Math.random() * 12, -1.6 + Math.random() * 7); n += O.cop.length - e; }
-  R.zab = ZABITA.ara * (.8 + Math.random() * .5); cal('thud'); yaz('Zabıta geliyor!', 0, 0, 0, true);
+const temizlik = () => Math.max(.4, 1 - .15 * Math.max(0, kirliSay() - 1));   // kirli dükkânda bahşiş azalır, ceza yok
+
+/* ---------- GÜNÜN OLAYI ---------- */
+// 3-4 günde bir gelir, bir gün önceden haber verilir. carpan: müşteri aralığı (küçükse kalabalık), ek: hesabın üstüne bırakılan fazladan bahşiş
+const calisir = no => subeAcik(no) && (no === K.sube || !!DUNYA[no]), acikMi = (no, id) => calisir(no) && K.subeler[no].acik.includes(id);
+const OLAYLAR = {
+  mac: { ad: 'Maç günü', yarin: 'Yarın maç var!', soz: 'Dayılar maçı Kahveci Nuri\'de izliyor. Çay yetişsin, gol oldukça bahşiş yağar!', var: () => calisir(4), carpan: no => no === 4 ? .65 : 1, ek: no => no === 4 ? .3 : 0 },
+  yagmur: { ad: 'Yağmurlu gün', yarin: 'Yarın yağmur var!', soz: 'Bahçeler boş, herkes içeri kaçıyor. Yerler çabuk kirlenir, gözün temizlikte olsun.', var: () => true, carpan: no => no > 2 ? .7 : .8, ek: no => no === 3 || no === 4 ? .25 : .08 },
+  sicak: { ad: 'Sıcak hava', yarin: 'Yarın hava çok sıcak!', soz: 'Herkes serinlemek istiyor. Ayran ve limonata yok satacak.', var: () => acikMi(1, 'ayran') || acikMi(2, 'limon'), carpan: no => no < 3 ? .85 : 1, ek: no => no < 3 ? .5 : 0 },
+  okul: { ad: 'Okul çıkışı', yarin: 'Yarın öğrenciler akın edecek!', soz: 'Öğleden sonra öğrenciler Tostçu Nuri\'ye akın edecek. Saat 15:00\'e hazır ol!', var: () => true, carpan: (no, s) => no === 1 && s >= 15 && s < 18.5 ? .45 : 1, ek: (no, s) => no === 1 && s >= 15 && s < 19 ? 1.5 : 0 },
+  sinav: { ad: 'Sınav haftası', yarin: 'Yarın sınav haftası başlıyor!', soz: 'Öğrenciler Nuri Coffee\'de ders çalışıyor. Uzun oturur, çok kahve içerler.', var: () => calisir(3), carpan: no => no === 3 ? .8 : 1, ek: no => no === 3 ? .3 : 0 },
+  dugun: { ad: 'Düğün sezonu', yarin: 'Yarın düğün çok!', soz: 'Kuaför Nuri\'ye gelinler peş peşe geliyor. Hiçbirini geç bırakma!', var: () => acikMi(5, 'gelin'), carpan: no => no === 5 ? .8 : 1, ek: no => no === 5 ? .2 : 0 },
+  pazar: { ad: 'Pazar kalabalığı', yarin: 'Yarın pazar!', soz: 'Bütün şehir dışarıda. Her dükkâna normalden çok müşteri gelecek.', var: () => true, carpan: () => .75, ek: () => .15 },
+  kesinti: { ad: 'Elektrik kesintisi', yarin: 'Yarın elektrik kesilebilir!', soz: 'Gün içinde elektrik gidecek ve işler yavaşlayacak. Hemen sokaktaki panoya koş, şalteri kaldır!', var: () => true, carpan: () => 1, ek: () => 0 },
+};
+const olayMi = id => K.gun.olay === id, olayCarpan = () => K.gun.olay ? OLAYLAR[K.gun.olay].carpan(K.sube, K.gun.saat / 60) : 1;
+const onayli = no => K.onay && K.onay[no] >= K.gun.no;                               // gurme onayının kalabalığı sürüyor mu
+const gelisCarpan = () => olayCarpan() * (O.hayran > 0 ? .45 : 1) * (onayli(K.sube) ? .85 : 1);
+const olayPara = n => { K.gun.olayPara = (K.gun.olayPara || 0) + n; };
+const tahsilEt = n => { const e = K.gun.olay ? Math.round(n * OLAYLAR[K.gun.olay].ek(K.sube, K.gun.saat / 60)) : 0; tahsil(n + e); if (e) olayPara(e); return n + e; };   // gün sonunda yalnız fazladan kazanılan yazılır
+const araRs = (a, b) => a + Math.random() * (b - a);
+function gunPlanla() {                             // her gün bir kez: bugünün olayı, yarının haberi, ünlü ve gurme saatleri
+  const g = K.gun; if (g.plan) return; g.plan = 1; const o = K.olay || (K.olay = { gun: g.no + 1, id: null, son: null });
+  if (o.id && o.gun <= g.no) { if (OLAYLAR[o.id].var()) { g.olay = o.id; o.son = o.id; } o.id = null; o.gun = g.no + 3 + (Math.random() < .5 ? 1 : 0); }
+  else if (o.gun <= g.no) o.gun = g.no + 1;
+  if (!o.id && o.gun === g.no + 1 && K.seviye >= 3) { const l = Object.keys(OLAYLAR).filter(id => id !== o.son && OLAYLAR[id].var()); o.id = rs(l.filter(id => id !== 'kesinti' || Math.random() < .5)); }
+  if (olayMi('mac')) g.gol = [0, 1, 2].map(i => araRs(1090 + i * 85, 1160 + i * 85)); if (olayMi('kesinti')) g.kesinti = araRs(700, 1100);
+  if (K.gurme === undefined) K.gurme = g.no + 2; g.ozel = [];
+  if (K.seviye >= 4 && Math.random() < OZEL.unlu) g.ozel.push({ tur: 'unlu', saat: araRs(620, 1200) });
+  if (K.seviye >= 6 && g.no >= K.gurme) g.ozel.push({ tur: 'gurme', saat: araRs(620, 1200) });
 }
-function zabitaGuncelle(z, d) {
-  if (z.hal === 'gel') {
-    if ((z.bek -= d) > 0) return;
-    if (!z.basla) { z.basla = true; git(z, ...z.sira[0]); }
-    if (yuru(z, d)) { z.isli = true; z.don += d * 2.2; if ((z.bak += d) > 1.4) { z.bak = 0; z.isli = false; z.sira.shift(); if (z.sira.length) git(z, ...z.sira[0]); else zabitaKarar(z); } }
-  } else if (yuru(z, d)) { dunya.remove(z.m); O.zabita = null; return; }
-  canlandir(z, d);
+function olayKarti() { const o = OLAYLAR[K.gun.olay]; kart(`<h2>${o.ad}</h2><p>${o.soz}</p><button id="git">Dükkânı aç</button>`); $('git').onclick = () => { devam(); yaz(`${K.gun.no}. gün, günaydın!`, 0, 0, 0, true); }; }
+function golOldu() {
+  const n = O.musteri.filter(m => m.grup && m.hal !== 'gel').length; if (!n) return; const p = Math.round(n * FIYAT.cay * .7 * (1 + (T().fiyatArt || .2) * S().yuk.fiyat)); tahsil(p); olayPara(p);
+  bildir(`GOOOL! Bahşiş yağdı, +${p} ₺`, 'fanfare'); for (const m of O.musteri) if (m.grup && m.hal !== 'gel' && Math.random() < .4) yaz('Gooool!', m.x, 2.3, m.z);
 }
-function zabitaKarar(z) {
-  const n = kirliSay(), g = S().kazanc;
-  if (n) { const c = Math.floor(Math.min(K.para, n * Math.max(12, g * .1))); K.para -= c; K.gun.ceza += c; bildir(`${n} kirli yer, ${c} ₺ ceza!`, 'thud'); }
-  else { const o = Math.round(Math.max(40, g * .4)); K.para += o; K.gun.odul += o; bildir(`Tertemiz! Ödül ${o} ₺`, 'fanfare'); }
-  z.hal = 'git'; git(z, 14, 13.4); kaydet();
+function kesintiGuncelle(d) {
+  const e = R.kesinti; if (!e) return; const p = O.pano, yakin = p && Math.hypot(N.x - p.x, N.z - p.z) < 1.35; e.kalan -= d; if (yakin) { N.isli = true; e.t += d; } else e.t = 0;
+  if (e.t > 1.8 || e.kalan <= 0 || kapandi()) { R.kesinti = null; bildirHer(e.t > 1.8 ? 'Şalter kalktı, elektrik geldi!' : 'Elektrik geldi!', 'ding'); }
 }
-function baskinGuncelle(d) {
-  if (uzakZabita() || kapandi() || !(acik('tuvalet') || T().kuafor && acik('kasiyer')) || O.zabita || (R.zab -= d) > 0) return;
-  const l = digerleri().filter(no => DUNYA[no] && !DUNYA[no].O.zabita && K.subeler[no].acik.includes('kasiyer'));
-  if (l.length && Math.random() < .45) { const no = rs(l); arkada(no, () => zabitaGel(ZABITA.uzak)); cal('thud'); yaz(`Zabıta geliyor: ${TEMALAR[no].ad}!`, 0, 0, 0, true); } else zabitaGel();
+const bildirHer = (m, ses) => HABER.push([m, ses]);
+function olayGuncelle(d) {
+  const g = K.gun; if (!g.plan) gunPlanla();
+  if (g.gol && g.gol.length && g.saat >= g.gol[0]) { g.gol.shift(); K.sube === 4 ? golOldu() : arkada(4, golOldu); }
+  if (g.kesinti && g.saat >= g.kesinti) { g.kesinti = 0; R.kesinti = { kalan: 75, t: 0 }; bildirHer('Elektrik gitti! Sokaktaki panoya koş', 'thud'); }
+  kesintiGuncelle(d); ozelIzle();
 }
+
+/* ---------- ÜNLÜ VE GURME ---------- */
+const ozelBekler = () => R.ozel && ['gel', 'bekle', 'koltuga', 'koltukta'].includes(R.ozel.m.hal) && !(R.ozel.m.is > 0) ? R.ozel : null;
+const garsonBakar = m => !m.ozel || m.ozel === 'unlu' && m.kalan < OZEL.garson;       // önce Nuri'ye fırsat verilir
+function ozelKur(tur) {                            // o an bakılan dükkâna gönderir, yer yoksa false
+  const kap = k => k.dolu || k.kirliMi || k.bahce && olayMi('yagmur'), bos = T().okey ? O.masa.filter(g => !g.m && !g.k.some(kap)).map(g => g.k[0]) : O.koltuk.filter(k => !kap(k)); if (!bos.length) return false;
+  const kadin = Math.random() < .5, k = bos.sort((a, b) => Math.hypot(a.x, a.z - 6) - Math.hypot(b.x, b.z - 6))[Math.random() * Math.min(4, bos.length) | 0]; let m;
+  if (T().kuafor) { m = kuaforKisi(kadin ? 'fon' : 'sac', !kadin); m.sn = -1; m.m.add(esya(gozlukGeo)); }
+  else { m = kisiYap(tur === 'gurme' ? kopya('gurme', gurmeYap) : kopya('unlu' + kadin, () => unluYap(kadin)), (Math.random() < .5 ? -1 : 1) * 13, 13.4, 3.6); m.istek = { [T().ana]: 1, [T().yan]: O.tezgah[T().yan] ? 1 : 0 }; m.siparis = { ...m.istek }; O.musteri.push(m); }
+  Object.assign(m, { ozel: tur, koltuk: k, hal: 'gel', kalan: OZEL.sure, sabir: OZEL.sure, borc: 0, bahsis: 0, elNuri: null }); if (tur === 'unlu') m.m.add(pariltiYap());
+  k.dolu = m; git(m, k.x, k.z); R.ozel = { tur, no: K.sube, m, buyuk: true }; return true;
+}
+function ozelGel(tur) {
+  let l = NOLAR.filter(no => calisir(no) && !(tur === 'gurme' && no === 5)).sort(() => Math.random() - .5); if (tur === 'gurme') l.sort((a, b) => !!(K.onay && K.onay[a]) - !!(K.onay && K.onay[b]));
+  for (const no of l) { let oldu = false; if (no === K.sube) oldu = ozelKur(tur); else arkada(no, () => { oldu = ozelKur(tur); }); if (oldu) { if (tur === 'gurme') K.gurme = K.gun.no + OZEL.gurme; ozelDuyur(); kaydet(); return true; } }
+  return false;
+}
+function ozelGuncelle(m, d) {
+  const k = m.koltuk;
+  if (m.hal === 'gel' || m.hal === 'bekle') {
+    m.kalan -= d; if (m.hal === 'gel') { if (yuru(m, d)) { m.hal = 'bekle'; m.oturur = true; m.don = k.don; } } if (m.hal === 'bekle') balonCiz(m);
+    if (m.kalan <= 0) { K.gun.kizan++; k.dolu = null; k.tut = null; cik(m); }
+  } else if (m.hal === 'ye') {
+    m.isli = true; if ((m.sure -= d) <= 0) { K.gun.musteri++; m.isli = false; m.tabak.forEach(e => dunya.remove(e)); k.dolu = null; k.tut = null; m.ozel === 'unlu' ? ozelOde(m) : gurmePuan(m); k.kirliMi = k.kirli.visible = true; k.temiz = 0; cik(m); }
+  } else if (yuru(m, d)) { dunya.remove(m.m); m.bitti = true; }
+  if (!m.bitti) canlandir(m, d, .8);
+}
+function ozelOde(m) {                              // siparişi Nuri getirdiyse 5, garson getirdiyse 2 kat; dükkân büyüdükçe artar
+  const p = Math.round((tutar(m) + (S().kazanc || 0) * .15) * (m.elNuri ? 5 : 2)); tahsil(p); m.oldu = true; O.hayran = OZEL.hayran; yaz(m.elNuri ? 'Harikasın Nuri Usta!' : 'Ellerinize sağlık', m.x, 2.5, m.z);
+  bildir(`Ünlü ${m.elNuri ? '5' : '2'} kat ödedi, +${p} ₺! Hayranları geliyor`, 'fanfare'); for (let i = 0; i < 6; i++) ucur(paraGeo, [m.x, 1.1 + i * .12, m.z], [N.x, 1.2, N.z]);
+}
+function gurmePuan(m) {
+  const no = K.sube, l = [['Hızlı servis', m.servisKalan >= OZEL.hizli], ['Temiz dükkân', !O.cop.length && !(O.tuvalet && O.tuvalet.kirliMi)], ['Toplu masalar', !O.koltuk.some(k => k.kirliT > 6)]], n = l.filter(a => a[1]).length; m.oldu = true; let p = 0;
+  if (n === 3) { p = Math.round(Math.max(300, (S().kazanc || 0) * 2.5)); K.para += p; K.gun.odul += p; const yeni = !(K.onay && K.onay[no]); K.onay = { ...K.onay, [no]: K.gun.no + 3 }; if (yeni) onayKur(); } else K.gurme = K.gun.no + OZEL.tekrar;
+  R.sonuc = { no, l, n, p }; kaydet();
+}
+function gurmeKarti() {
+  const { no, l, n, p } = R.sonuc; R.sonuc = null; cal(n === 3 ? 'fanfare' : 'ding');
+  kart(`<h2>${n === 3 ? 'Gurme bayıldı!' : 'Gurmenin notu'}</h2><div class="puan">${l.map(([ad, v]) => `<div class="${v ? '' : 'yok'}"><b>${v ? '★' : '☆'}</b><span>${ad}</span></div>`).join('')}</div><p>${n === 3 ? `${TEMALAR[no].ad} artık Gurme Onaylı! Ödülün ${p} ₺, birkaç gün daha çok müşteri gelecek.` : 'Eksikleri tamamla, birkaç gün sonra tekrar gelecek.'}</p><button id="git">Tamam</button>`); $('git').onclick = devam;
+}
+function ozelIzle() {
+  const g = K.gun, z = R.ozel;
+  if (z) { if (z.m.hal === 'git' || z.m.bitti) { if (!z.m.oldu) { const u = z.tur === 'unlu'; bildirHer(u ? 'Ünlü çok bekledi, gitti' : 'Gurme bekledi, puan vermeden gitti', 'thud'); if (!u) K.gurme = g.no + OZEL.tekrar; } R.ozel = null; } return; }
+  if (R.sonuc || R.kesinti || K.ders < 4 || g.saat > 1320) return; const p = (g.ozel || []).find(p => g.saat >= p.saat); if (!p) return;
+  if (ozelGel(p.tur)) g.ozel = g.ozel.filter(a => a !== p); else p.saat = g.saat + 12;   // her yer doluysa biraz sonra dener
+}
+// Haber önce ekranın ortasında büyük çıkar, sonra küçülüp sol üste kayar
+const sureYaz = s => { s = Math.max(0, Math.ceil(s)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+let ozelIm = '', ozelSay = 0;
+function ozelKutu() {
+  const b = $('ozel'), z = ozelBekler(); if (b.hidden !== !z) b.hidden = !z; if (!z) { ozelIm = ''; return; }
+  const y = z.tur === 'unlu' ? '⭐' : '🎩', im = z.buyuk ? `${y} ${TEMALAR[z.no].ad}'ye ${z.tur === 'unlu' ? 'ünlü biri' : 'gurme'} geldi!` : `${y} ${TEMALAR[z.no].ad} ${sureYaz(z.m.kalan)}`; if (im !== ozelIm) { ozelIm = im; b.textContent = im; }
+  b.classList.toggle('az', !z.buyuk && z.m.kalan < 15);
+}
+function ozelOrta() { const b = $('ozel'); let x = b.offsetWidth / 2, y = b.offsetHeight / 2; for (let e = b; e && e !== $('oyun'); e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } const o = Math.min(2, (EN - 40) / b.offsetWidth); b.style.transform = `translate(${EN / 2 - x}px,${BOY * .3 - y}px) scale(${o})`; }
+function ozelDuyur() {
+  cal('fanfare'); const z = R.ozel, b = $('ozel'), no = ++ozelSay; if (O.hizli) { z.buyuk = false; return; }
+  b.style.transition = 'none'; ozelKutu(); ozelOrta(); setTimeout(() => { if (no !== ozelSay) return; z.buyuk = false; ozelKutu(); if (b.hidden) return; ozelOrta(); void b.offsetWidth; b.style.transition = 'transform .7s cubic-bezier(.5,0,.2,1)'; b.style.transform = 'none'; }, 2200);
+}
+$('ozel').onclick = () => { $('ozel').blur(); if (basladi && !dur && !R.gecis && R.ozel) subeGec(R.ozel.no); };
+function onayKur() { const l = onayYap(), y = { 1: 5.95, 2: 6.45, 3: 5.5, 4: -6.25 }[K.sube]; if (T().sahil) { const d = birlestir([sil('#8a5a34', [0, -.95, -.07], .07, 1.9)]); l.add(d); } ekle(l, y, T().sahil ? -2.65 : -4.84); l.position.y = T().sahil ? 1.9 : 2.05; }
 
 /* ---------- NURİ ---------- */
 const N = elVer(kisiYap(nuriYap(K.giysi), 0, .2, 0)); N.al = 0; sahne.add(N.m);
@@ -1028,7 +1116,7 @@ function kareGuncelle(k, d) {
     S().acik.push(k.a.id); delete S().odenen[k.a.id]; K.para = Math.round(K.para); if (K.ders < 4) K.ders = 4; ac(k.a.id); duvarKur(); kareleriKur(); yaz(k.a.soz, 0, 0, 0, true); cal('fanfare'); kaydet();
     // Nuri yeni eşyanın içinde kaldıysa en yakın boş yere al
     if (kapali(N.x, N.z, .3)) { let en = 1e9, p = null; for (let a = 0; a < 32; a++) for (let r = .4; r < 2.6; r += .2) { const x = N.x + Math.cos(a / 5.1) * r, z = N.z + Math.sin(a / 5.1) * r; if (r < en && !kapali(x, z, .32)) { en = r; p = [x, z]; } } if (p) [N.x, N.z] = p; }
-    for (const m of [...O.musteri, ...O.garson, ...O.usta, ...(O.kasiyer ? [O.kasiyer] : []), ...(O.temizlikci ? [O.temizlikci] : []), ...(O.zabita ? [O.zabita] : [])]) if (m.yol.length) { const s = m.yol[m.yol.length - 1]; git(m, s[0], s[1]); }
+    for (const m of [...O.musteri, ...O.garson, ...O.usta, ...(O.kasiyer ? [O.kasiyer] : []), ...(O.temizlikci ? [O.temizlikci] : [])]) if (m.yol.length) { const s = m.yol[m.yol.length - 1]; git(m, s[0], s[1]); }
   }
 }
 
@@ -1038,7 +1126,12 @@ function yolGoster() {
   let h = null, m = ''; const bek = O.koltuk.find(k => k.dolu && k.dolu.hal === 'bekle'), par = O.kasa.sira.length > 0, kare = O.kare.find(k => !kilitli(k.a)), yeter = kare && K.para + (S().odenen[kare.a.id] || 0) >= kare.a.fiyat;
   if (K.ders < 2) { if (!N.elde.length) { h = { x: T().anaX, z: -2.4 }; m = 'Parmağını sürükle, makinenin önünde dur'; } else if (bek) { h = bek; m = 'Tostu müşteriye götür'; } else m = 'Müşteri geliyor…'; }
   else if (K.ders === 2) { if (par) { h = KASA; m = 'Kasaya geç, hesabı al'; } else m = 'Afiyetle yiyor…'; }
-  else if (O.zabita && O.zabita.hal === 'gel' && O.cop.length) { h = [...O.cop].sort((a, b) => Math.hypot(a.x - N.x, a.z - N.z) - Math.hypot(b.x - N.x, b.z - N.z))[0]; m = 'Zabıta görmeden yerleri temizle'; }
+  else if (R.kesinti && O.pano) { h = O.pano; m = 'Elektrik gitti, sokaktaki panoya koş'; }
+  else if (R.ozel && R.ozel.no === K.sube && ozelBekler()) {
+    const z = R.ozel.m, kim = R.ozel.tur === 'unlu' ? 'ünlü' : 'gurme', e = Object.keys(z.istek).filter(t => z.istek[t]);
+    if (z.hizmet) { h = z.yer || z.koltuk; m = 'Ünlünün yanında dur, sen ilgilen: 5 kat öder'; } else if (N.elde.some(t => e.includes(t))) { h = z; m = kim === 'ünlü' ? 'Ünlüye sen götür: 5 kat öder' : 'Gurmeye siparişini götür'; } else { const t = Object.values(O.tezgah).find(t => e.includes(t.tur)); if (t) h = { x: t.x, z: t.onZ }; m = kim === 'ünlü' ? 'Ünlünün siparişini sen al' : 'Gurmenin siparişini sen al'; }
+  }
+  else if (R.ozel && R.ozel.no === K.sube && R.ozel.tur === 'gurme' && R.ozel.m.hal === 'ye') { h = O.cop[0] || O.koltuk.find(k => k.kirliMi) || null; m = h ? 'Gurme yerken ortalığı temizle!' : 'Gurme not alıyor…'; }
   else if (T().kuafor && gelinBek() && gelinBek().sure * gelinBek().yer.calis < (1 - gelinBek().is) * HIZMET.gelin) { const y = gelinBek().yer; h = { x: y.x, z: y.z }; m = 'Gelini yetiştir, yanında dur!'; }
   else if (T().kuafor && O.yer.some(y => !y.sabit && y.dolu && y.dolu.hal === 'koltukta' && !y.calis && !O.usta.some(u => u.yer === y))) { const y = O.yer.find(y => !y.sabit && y.dolu && y.dolu.hal === 'koltukta' && !y.calis && !O.usta.some(u => u.yer === y)); h = { x: y.x, z: y.z }; m = 'Koltuktaki müşterinin yanında dur'; }
   else if (O.paket && O.paket.s && (K.paket || 0) < 3 && N.elde.some(t => O.paket.s.istek[t])) { h = O.paket; m = 'Paketi kuryeye götür'; }
@@ -1067,31 +1160,41 @@ function gunGuncelle(d) {
 }
 function dukkaniKapat() {
   if (!kapandi() || iceride() || R.gecis) return;
-  const topla = () => { for (const m of [...O.kasa.sira]) if (m.isim) siradanCik(m); else { tahsil(hesap(m)); cik(m); } O.kasa.sira = []; for (const c of O.cop) dunya.remove(c.m); O.cop = []; for (const k of [...O.koltuk, O.tuvalet]) if (k && k.kirliMi) { k.kirliMi = (k.kirli || k.kir).visible = false; k.tut = null; k.kirliT = 0; } O.sonraki = 1; };
+  const topla = () => { for (const m of [...O.kasa.sira]) if (m.isim) siradanCik(m); else { tahsilEt(hesap(m)); cik(m); } O.kasa.sira = []; for (const c of O.cop) dunya.remove(c.m); O.cop = []; for (const k of [...O.koltuk, O.tuvalet]) if (k && k.kirliMi) { k.kirliMi = (k.kirli || k.kir).visible = false; k.tut = null; k.kirliT = 0; } O.sonraki = 1; };
   topla(); for (const no of digerleri()) arkada(no, topla);                           // kasa sayılır, gece temizliği yapılır
-  const g = K.gun, ciro = Object.values(g.ciro).reduce((a, b) => a + b, 0), rekor = ciro > K.rekor && K.rekor > 0; K.rekor = Math.max(K.rekor, ciro); K.gun = BOS_GUN(g.no + 1); kaydet(); cal('fanfare');
-  const s = (ad, v, r = '') => `<div class="${r}"><span>${ad}</span><b>${v}</b></div>`, net = ciro + g.odul - g.ceza;
-  kart(`<h2>${g.no}. gün bitti</h2><div class="ozet">${ikiSube() ? NOLAR.filter(subeAcik).map(no => s(TEMALAR[no].ad, g.ciro[no] + ' ₺')).join('') : s('Günlük ciro', ciro + ' ₺')}${s('Doyan müşteri', g.musteri)}${s('Kızıp giden', g.kizan)}${g.odul ? s('Ödüller', '+' + g.odul + ' ₺') : ''}${g.ceza ? s('Zabıta cezası', '-' + g.ceza + ' ₺', 'eksi') : ''}${s(rekor ? 'Rekor kırdın!' : 'En iyi günün', K.rekor + ' ₺', 'rekor')}${s('Kazancın', net + ' ₺', 'net')}</div><button id="git">${g.no + 1}. güne başla</button>`);
-  $('git').onclick = () => { devam(); yaz(`${K.gun.no}. gün, günaydın!`, 0, 0, 0, true); };
+  const g = K.gun, ciro = Object.values(g.ciro).reduce((a, b) => a + b, 0), rekor = ciro > K.rekor && K.rekor > 0; K.rekor = Math.max(K.rekor, ciro); K.gun = BOS_GUN(g.no + 1); gunPlanla(); kaydet(); cal('fanfare');
+  const s = (ad, v, r = '') => `<div class="${r}"><span>${ad}</span><b>${v}</b></div>`, net = ciro + g.odul;
+  kart(`<h2>${g.no}. gün bitti</h2><div class="ozet">${ikiSube() ? NOLAR.filter(subeAcik).map(no => s(TEMALAR[no].ad, g.ciro[no] + ' ₺')).join('') : s('Günlük ciro', ciro + ' ₺')}${s('Doyan müşteri', g.musteri)}${s('Kızıp giden', g.kizan)}${g.odul ? s('Ödüller', '+' + g.odul + ' ₺') : ''}${g.olay && g.olayPara ? s(`${OLAYLAR[g.olay].ad} kazandırdı`, g.olayPara + ' ₺', 'olay') : ''}${s(rekor ? 'Rekor kırdın!' : 'En iyi günün', K.rekor + ' ₺', 'rekor')}${s('Kazancın', net + ' ₺', 'net')}</div><button id="git">${g.no + 1}. güne başla</button>`);
+  $('git').onclick = () => { if (K.gun.olay) { olayKarti(); return; } devam(); yaz(`${K.gun.no}. gün, günaydın!`, 0, 0, 0, true); if (K.olay.id) setTimeout(() => yaz(OLAYLAR[K.olay.id].yarin, 0, 0, 0, true), 2200); };
 }
 // Akşam olunca hava kararır, lambalar yanar
-const LAMBA = [0, 1].map(() => { const l = new THREE.PointLight('#ffc678', 0, 20, 1); sahne.add(l); return l; }), RENK = Object.fromEntries(['#fff4e0', '#8fa6e8', '#ffe2b4', '#ff9a55', '#8aa0e0', '#1d2a4a', '#a9d9ee'].map(r => [r, new THREE.Color(r)]));
+const LAMBA = [0, 1].map(() => { const l = new THREE.PointLight('#ffc678', 0, 20, 1); sahne.add(l); return l; }), RENK = Object.fromEntries(['#fff4e0', '#8fa6e8', '#ffe2b4', '#ff9a55', '#8aa0e0', '#1d2a4a', '#a9d9ee', '#7f8c98'].map(r => [r, new THREE.Color(r)]));
+// Yağmur: damlalar bir kez kurulur, sonra tek parça olarak aşağı kayar (telefonu yormaz). Yalnız dükkânın dışına düşer
+let yagM = null;
+function yagmurCiz(v) {
+  if (!yagM) {
+    if (!v) return; const a = []; for (let i = 0; i < 420; i++) { const yanda = i % 5 === 0, x = yanda ? -23 + Math.random() * 11.5 : -20 + Math.random() * 42, z = yanda ? -8 + Math.random() * 14 : 6.4 + Math.random() * 12, y = Math.random() * 7; for (const Y of [y, y + 7]) a.push(x, Y, z, x + .05, Y, z, x + .13, Y + .75, z); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); yagM = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#dcecf7', transparent: true, opacity: .75, depthWrite: false, side: THREE.DoubleSide })); yagM.frustumCulled = false; sahne.add(yagM);
+  }
+  yagM.visible = v; if (v) yagM.position.y = -(O.t * 12 % 7);
+}
 function isik() {
   const s = K.gun.saat / 60, g = Math.max(0, Math.min(1, (s - 17.5) / 3.5)), ak = Math.max(0, 1 - Math.abs(s - 18.8) / 1.8);
   gokIsik.intensity = 1.9 - .95 * g; gokIsik.color.copy(RENK['#fff4e0']).lerp(RENK['#8fa6e8'], g); gunes.intensity = 2.6 - 1.9 * g; gunes.color.copy(RENK['#ffe2b4']).lerp(RENK['#ff9a55'], ak * .8).lerp(RENK['#8aa0e0'], g * .8);
-  sahne.background.set(G.acik ? '#a9d9ee' : T().gok).lerp(RENK['#ff9a55'], ak * .25).lerp(RENK['#1d2a4a'], g * .8); SIS.color.copy(sahne.background);
-  LAMBA[0].position.set(0, 3.6, 1.6); LAMBA[1].position.set(K.sube !== 2 ? 11 : 15, 3.6, 1); if (K.sube === 1 && N.z < -4) LAMBA[1].position.set(14, 3.6, -10.5); LAMBA[0].intensity = 8 * g; LAMBA[1].intensity = acik('salon') || acik('masaj') || acik('gelin') ? 9 * g : 0;
+  const yag = olayMi('yagmur'), ks = R.kesinti ? .5 : 1; if (yag) { gokIsik.intensity *= .88; gunes.intensity *= .5; } if (olayMi('sicak')) gunes.intensity *= 1.15; gokIsik.intensity *= ks; gunes.intensity *= ks; yagmurCiz(yag);
+  sahne.background.set(G.acik ? '#a9d9ee' : T().gok).lerp(RENK['#7f8c98'], yag ? .45 : 0).lerp(RENK['#ff9a55'], ak * .25).lerp(RENK['#1d2a4a'], g * .8); SIS.color.copy(sahne.background);
+  LAMBA[0].position.set(0, 3.6, 1.6); LAMBA[1].position.set(K.sube !== 2 ? 11 : 15, 3.6, 1); if (K.sube === 1 && N.z < -4) LAMBA[1].position.set(14, 3.6, -10.5); LAMBA[0].intensity = R.kesinti ? 0 : 8 * g; LAMBA[1].intensity = R.kesinti ? 0 : acik('salon') || acik('masaj') || acik('gelin') ? 9 * g : 0;
 }
 $('kapat').onclick = () => { $('kapat').blur(); if (basladi && !dur) dukkaniKapat(); };
 
 /* ---------- DÖNGÜ ---------- */
 // Bir şubede Nuri olmadan da yürüyen işler
 function isleyis(d) {
-  O.t += d; kasaGuncelle(d); if (O.temizlikci) temizlikciGuncelle(O.temizlikci, d); if (O.zabita) zabitaGuncelle(O.zabita, d);
+  O.t += d; kasaGuncelle(d); if (O.temizlikci) temizlikciGuncelle(O.temizlikci, d); if (O.hayran > 0) O.hayran -= d;
   if (O.paket && (!O.arka || O.paket.hal === 'git' || O.paket.hal === 'don')) paketGuncelle(O.paket, d);   // paket siparişi sen gelene kadar bekler
   for (const k of O.koltuk) k.kirliT = k.kirliMi ? (k.kirliT || 0) + d : 0;
   if (kapandi()) O.olcT = O.toplanan = 0; else if ((O.olcT += d) > 15) { const s = S(), v = O.toplanan * 60 / O.olcT; s.kazanc = s.kazanc ? s.kazanc + (v - s.kazanc) * .15 : v; O.olcT = O.toplanan = 0; } for (const t of Object.values(O.tezgah)) tezgahGuncelle(t, d);
-  if ((O.sonraki -= d) <= 0) { musteriGel(); O.sonraki = Math.max(O.tezgah.tost2 ? .9 : T().okey ? 2.5 : 1.1, T().kuafor ? 13 / (O.yer.length + O.usta.length * .25) : 5 - O.koltuk.length * .28) * (.8 + Math.random() * .4) * YOGUN(K.gun.saat / 60); }
+  if ((O.sonraki -= d) <= 0) { musteriGel(); O.sonraki = Math.max(O.tezgah.tost2 ? .9 : T().okey ? 2.5 : 1.1, T().kuafor ? 13 / (O.yer.length + O.usta.length * .25) : 5 - O.koltuk.length * .28) * (.8 + Math.random() * .4) * YOGUN(K.gun.saat / 60) * gelisCarpan(); }
   for (const m of O.musteri) musteriGuncelle(m, d); O.musteri = O.musteri.filter(m => !m.bitti);
   for (const g of O.garson) garsonGuncelle(g, d); if (T().kuafor) kuaforGuncelle(d);
   O.ucan = O.ucan.filter(u => { const q = Math.min(1, (u.t += d) / .32), b = u.b.length === 2 ? [u.b[0].x, u.b[1], u.b[0].z] : u.b; u.m.position.set(u.a[0] + (b[0] - u.a[0]) * q, u.a[1] + (b[1] - u.a[1]) * q + Math.sin(q * 3.14) * .7, u.a[2] + (b[2] - u.a[2]) * q); if (q < 1) return true; dunya.remove(u.m); u.son && u.son(); return false; });
@@ -1107,9 +1210,10 @@ function guncelle(d) {
   nuriGuncelle(d); if (R.gecis) return; gunGuncelle(d); isleyis(d);
   if (O.direk) O.direk.offset.y = -O.t * .35 % 1;
   if (O.deniz) { O.deniz.offset.x = O.t * .012; O.deniz.offset.y = Math.sin(O.t * .5) * .02; } O.sallanan.forEach((s, i) => { s.m.position.y = s.y + Math.sin(O.t * 1.6 + i * 2) * .05; s.m.rotation.x = Math.sin(O.t * 1.2 + i) * .03; });
-  if (O.uzayan) { const u = O.uzayan, q = Math.min(1, (u.t += d) / .9), e = 1 - (1 - q) ** 3; u.m.scale.set(Math.max(.01, e), 1, 1); u.m.position.set(7.2 * (1 - e), 0, 0); if (q === 1) O.uzayan = null; } arkaPlan(d); baskinGuncelle(d); seviyeGuncelle(); haberVer();
+  if (O.uzayan) { const u = O.uzayan, q = Math.min(1, (u.t += d) / .9), e = 1 - (1 - q) ** 3; u.m.scale.set(Math.max(.01, e), 1, 1); u.m.position.set(7.2 * (1 - e), 0, 0); if (q === 1) O.uzayan = null; } arkaPlan(d); olayGuncelle(d); seviyeGuncelle(); haberVer();
   for (const k of [...O.kare]) if (O.kare.includes(k)) kareGuncelle(k, d);
-  if (isletmeHazir() && K.soruldu !== siradaki() + 1 && K.para >= enUcuz() && !O.hizli) isletmeSor();
+  if (R.sonuc && !O.hizli) gurmeKarti();
+  if (!dur && isletmeHazir() && K.soruldu !== siradaki() + 1 && K.para >= enUcuz() && !O.hizli) isletmeSor();
   if ((O.kayitT = (O.kayitT || 0) + d) > 4) { O.kayitT = 0; kaydet(); }
 }
 function gozAc(v) {
@@ -1190,9 +1294,9 @@ $('gelistir').onclick = gelistir; $('goz').onclick = () => { $('goz').blur(); if
 function acilis() {
   const var_ = K.servis > 0 || K.subeler[1].acik.length;
   kart(`<h1>Tostçu Nuri</h1><p>Tostu yap, müşteriye koştur, parayı topla. Dükkânı masa masa büyüt.</p><button id="git">${var_ ? 'Devam et' : 'Dükkânı aç'}</button>${var_ ? '<br><button class="sade" id="sil">Baştan başla</button>' : ''}`);
-  $('git').onclick = () => { yatayKilit(); devam(); }; if (var_) $('sil').onclick = e => { if (e.target.dataset.emin) { K = BOS_KAYIT(); R.silindi = true; try { localStorage.nuriDukkan = JSON.stringify(K); } catch { } location.reload(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Emin misin? Her şey silinir'; } };
+  $('git').onclick = () => { yatayKilit(); if (K.gun.olay && K.gun.saat < GUN.ac + 30) olayKarti(); else devam(); }; if (var_) $('sil').onclick = e => { if (e.target.dataset.emin) { K = BOS_KAYIT(); R.silindi = true; try { localStorage.nuriDukkan = JSON.stringify(K); } catch { } location.reload(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Emin misin? Her şey silinir'; } };
 }
 if (K.iade) { bildir(`Orta masa kalktı, ${Math.round(K.iade)} ₺ iade`, 'coins'); delete K.iade; }
 for (const no of NOLAR) { K.para += K.subeler[no].masada || 0; K.subeler[no].masada = 0; }   // masada kalan para kaybolmaz
 { const burasi = K.sube; for (const no of digerleri()) if (no === 1 || K.subeler[no].gezildi) { K.sube = no; subeKur(); O.arka = true; sakla(); } K.sube = burasi; }
-subeKur(); sahne.add(dunya); gokAyar(); if (G.acik) { N.don = Math.PI; gozAc(true); } resim($('yuz'), K.giysi, true); if (K.profilYeni) { delete K.profilYeni; bildir('Sol üstte Nuri\'nin profili var', 'ding'); } acilis(); requestAnimationFrame(dongu);
+subeKur(); sahne.add(dunya); gokAyar(); if (G.acik) { N.don = Math.PI; gozAc(true); } resim($('yuz'), K.giysi, true); gunPlanla(); if (K.profilYeni) { delete K.profilYeni; bildir('Sol üstte Nuri\'nin profili var', 'ding'); } acilis(); requestAnimationFrame(dongu);

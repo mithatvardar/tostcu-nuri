@@ -31,7 +31,7 @@ body,button{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-se
 #ipucu:empty{display:none}
 #saat{font-size:17px;padding:0 14px;font-variant-numeric:tabular-nums;white-space:nowrap}#saat.gece{background:#2c3563;color:#ffe39a;box-shadow:0 4px 0 #171d3b}
 #kapat{position:fixed;left:50%;bottom:calc(22px + var(--alt));transform:translateX(-50%);border:0;cursor:pointer;border-radius:18px;padding:13px 28px;font-size:22px;color:#fff;background:#2f7d32;box-shadow:0 5px 0 #1c5220}#kapat[hidden]{display:none}
-.ozet{margin-top:10px;text-align:left;font-size:18px;column-gap:26px}.ozet div{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:2px dotted #dcc493;break-inside:avoid}.ozet b{font-variant-numeric:tabular-nums}.ozet .eksi b{color:#c4302a}.ozet .rekor{color:#b8600c}.ozet .net b{color:#2f7d32;font-size:22px}
+.ozet{margin-top:10px;text-align:left;font-size:18px;column-gap:26px}.ozet div{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:2px dotted #dcc493;break-inside:avoid}.ozet b{font-variant-numeric:tabular-nums}.ozet .eksi b{color:#c4302a}.ozet .rekor{color:#b8600c}.ozet .olay{color:#2f5fa8}.ozet .net b{color:#2f7d32;font-size:22px}
 .basik .ozet{columns:2;font-size:16px}.basik .ozet .net b{font-size:18px}
 #sol{position:fixed;left:max(12px,var(--sol));top:calc(62px + max(12px,var(--ust)));display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 #seviye{position:relative;overflow:hidden;height:28px;min-width:104px;font-size:14px;justify-content:center;box-shadow:0 3px 0 #c98a3a}
@@ -39,11 +39,13 @@ body,button{font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-se
 #harita{position:fixed;right:max(12px,var(--sag));bottom:calc(14px + var(--alt));width:150px;height:100px;padding:0;border:4px solid #fff6e2;border-radius:18px;overflow:hidden;cursor:pointer;background:#b5d69a;box-shadow:0 4px 0 #c98a3a}
 #harita svg,.harita svg{display:block;width:100%;height:100%}#harita text,.harita text{font-family:inherit;font-weight:900}
 #harita.kilitli svg:first-child{filter:grayscale(.9) brightness(.62) blur(1.5px)}#harita .kilit{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;animation:salla 4s infinite}
-#harita.acil{border-color:#d23a30}#harita.yeni{animation:nabiz 1.1s infinite}
+#harita.acil{border-color:#ffcf4d;animation:nabiz 1.1s infinite}#harita.yeni{animation:nabiz 1.1s infinite}
 @keyframes salla{0%,86%,100%{transform:none}89%{transform:rotate(-12deg)}92%{transform:rotate(12deg)}95%{transform:rotate(-7deg)}}@keyframes nabiz{50%{transform:scale(1.07);border-color:#ffcf4d}}
 .harita{border-radius:18px;overflow:hidden;aspect-ratio:3/2;margin:0 auto;max-width:100%}.basik .harita{height:262px}.basik #harita{width:132px;height:88px}
 #goz{position:fixed;right:max(12px,var(--sag));top:calc(62px + max(12px,var(--ust)));height:36px;padding:0 14px;font-size:14px;border:0;cursor:pointer;color:#4a2412}
-#sol .bilgi{height:30px;padding:0 14px;font-size:14px;color:#fff;background:#b8600c;box-shadow:0 4px 0 #7a3f06}#sol #zabitaHap{background:#2f5fa8;box-shadow:0 4px 0 #1f3f78}
+#sol .bilgi{height:30px;padding:0 14px;font-size:14px;color:#fff;background:#b8600c;box-shadow:0 4px 0 #7a3f06}#sol #olayHap{background:#2f5fa8;box-shadow:0 4px 0 #1f3f78}#sol #olayHap.yarin{opacity:.8}
+#ozel{pointer-events:auto;border:0;cursor:pointer;height:38px;padding:0 15px;font-size:16px;white-space:nowrap;color:#4a2412;background:#ffcf4d;box-shadow:0 4px 0 #b8860b;font-variant-numeric:tabular-nums;z-index:3}#ozel[hidden]{display:none}#ozel.az{background:#d23a30;color:#fff;box-shadow:0 4px 0 #8d1f1a}
+.puan{display:flex;justify-content:center;gap:22px;margin-top:10px;font-size:16px}.puan b{display:block;font-size:40px;line-height:1;color:#e0a21a}.puan .yok{color:#a08a76}.puan .yok b{color:#c9b8a4}
 #sol .bilgi:empty{display:none}
 #gecis{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2a140a;color:#ffd34d;font-size:27px;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .45s}
 #gecis.acik{opacity:1;pointer-events:auto}
@@ -86,7 +88,7 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <div id="kol"><i></i></div>
 <div id="ust"><button id="profil" aria-label="Nuri'nin profili"><canvas id="yuz" width="112" height="112"></canvas></button><div class="hap" id="para">0 ₺</div><div class="hap" id="saat"></div><div class="bos"></div><button class="hap" id="gelistir">Geliştir</button><button class="hap" id="ses">Ses açık</button></div>
 <button class="hap" id="goz">Nuri'nin gözü</button>
-<div id="sol"><div class="hap" id="seviye"><i id="sevCubuk"></i><span id="sevAd"></span></div><div class="hap bilgi" id="zabitaHap"></div><div class="hap bilgi" id="paketHap"></div></div>
+<div id="sol"><div class="hap" id="seviye"><i id="sevCubuk"></i><span id="sevAd"></span></div><button class="hap" id="ozel" hidden></button><div class="hap bilgi" id="olayHap"></div><div class="hap bilgi" id="paketHap"></div></div>
 <button id="harita" aria-label="Harita"></button>
 <div id="ipucu"></div>
 <button id="kapat" hidden>Dükkânı kapat</button>
@@ -94,8 +96,8 @@ button:focus-visible{outline:4px solid #2f7d32;outline-offset:2px}
 <div class="perde" id="perde"><div class="kart" id="kart"></div></div>
 </div>
 <script src="lib/three.js"></script>
-<script src="model.js?v=24"></script>
-<script src="oyun.js?v=24"></script>
+<script src="model.js?v=25"></script>
+<script src="oyun.js?v=25"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => k.update()).catch(() => { });</script>
 </body>
 </html>

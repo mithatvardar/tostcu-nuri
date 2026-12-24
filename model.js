@@ -123,7 +123,27 @@ const garsonYap = (onluk = '#a32622') => karakter({ govde: '#ffffff', onluk, sap
 const kasiyerYap = () => karakter({ govde: '#2f7d6b', kravat: '#f0c23c', sac: '#7a2f1c', topuz: 1, uzunKol: 1, pantolon: '#2b2b33' });
 const ustaYap = () => karakter({ govde: '#f3efe6', onluk: '#3f6f8f', sapka: 'asci', biyik: '#8a5a30', kas: '#8a5a30' });
 
-const zabitaYap = () => { const g = karakter({ govde: '#2f5fa8', sac: '#2a1a12', biyik: '#2a1a12', uzunKol: 1, pantolon: '#1f2f4f' }); g.add(birlestir([sil('#1f3f78', [0, 1.8, 0], .36, .13), top_('#2f5fa8', [0, 1.88, 0], [.4, .09, .4]), top_('#16233f', [0, 1.75, .3], [.24, .035, .16]), top_('#ffd34d', [0, 1.83, .36], .055), kut('#fffaf0', [.3, .86, .5], [.3, .38, .04], .01, [-.5, 0, 0]), kut('#a5663c', [.3, .85, .48], [.35, .43, .03], .01, [-.5, 0, 0])])); return g; };
+// Ünlü: altın ceket, güneş gözlüğü. Gurme: fötr şapka, not defteri. Okullu: sırt çantası
+const gozlukGeo = THREE.mergeGeometries([kut('#111318', [-.13, 1.5, .34], [.21, .14, .07], .03), kut('#111318', [.13, 1.5, .34], [.21, .14, .07], .03), kut('#111318', [0, 1.53, .35], [.1, .03, .05], .01)]);
+const unluYap = kadin => { const g = karakter(kadin ? { govde: '#e2b13a', sac: '#7a3b1d', uzunKol: 1, pantolon: '#2a2a33', ayak: '#d23a30' } : { govde: '#2a2a33', sac: '#20140f', uzunKol: 1, pantolon: '#2a2a33', ayak: '#e2b13a' }); g.add(birlestir([gozlukGeo.clone(), sil(kadin ? '#d23a30' : '#ffcf4d', [0, 1.12, 0], .3, .08), kadin ? top_('#7a3b1d', [0, 1.28, -.25], [.36, .42, .18]) : kut('#ffcf4d', [0, .86, .36], [.13, .13, .04], 0)])); return g; };
+const gurmeYap = () => { const g = karakter({ govde: '#6b2f3a', sac: '#8b857e', biyik: '#8b857e', kas: '#8b857e', uzunKol: 1, pantolon: '#3a3a40' }); g.add(birlestir([sil('#3a2c2a', [0, 1.72, 0], .5, .05), sil('#3a2c2a', [0, 1.88, 0], .3, .3), sil('#c9a24a', [0, 1.78, 0], .31, .07), kut('#fffaf0', [.3, .86, .5], [.3, .38, .04], .01, [-.5, 0, 0]), kut('#2f6b4a', [.3, .85, .48], [.35, .43, .03], .01, [-.5, 0, 0])])); return g; };
+const okulluYap = i => { const g = karakter({ govde: '#f4f1ea', kravat: '#2f5fa8', sac: ['#20140f', '#6d3a1c', '#4b2a17'][i], topuz: i === 1, uzunKol: 1, pantolon: '#39465f' }); g.add(birlestir([kut(['#d23a30', '#8a3f7a', '#2f8fa0'][i], [0, .85, -.42], [.5, .56, .24], .06), kut('#ffcf4d', [0, .74, -.55], [.32, .2, .04], 0)])); g.scale.setScalar(.84); return g; };
+// Ünlünün altın ışığı: yerde halka, etrafında yukarı doğru sönen ışık
+let PARILTI = null;
+function pariltiYap() {
+  if (!PARILTI) {
+    const renk = (w, h, c) => new THREE.MeshBasicMaterial({ map: tuval(w, h, c), transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    PARILTI = [new THREE.Mesh(new THREE.CylinderGeometry(.78, .62, 2.3, 16, 1, true), renk(4, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,215,90,0)'); g.addColorStop(1, 'rgba(255,205,60,.75)'); x.fillStyle = g; x.fillRect(0, 0, 4, 64); })),
+      new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), renk(128, 128, x => { const g = x.createRadialGradient(64, 64, 10, 64, 64, 62); g.addColorStop(0, 'rgba(255,205,60,.95)'); g.addColorStop(.6, 'rgba(255,205,60,.6)'); g.addColorStop(1, 'rgba(255,205,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }))];
+    PARILTI[0].position.y = 1.15; PARILTI[1].rotation.x = -Math.PI / 2; PARILTI[1].position.y = .05;
+  }
+  const g = new THREE.Group(); g.add(...PARILTI.map(p => { const k = p.clone(); k.renderOrder = 2; return k; })); return g;
+}
+const panoYap = () => birlestir([kut('#6f7a82', [0, .08, 0], [.95, .16, .6], 0), kut('#9aa5ac', [0, .85, 0], [.82, 1.4, .46], .04), kut('#7d8890', [0, 1.57, 0], [.92, .08, .56], 0), kut('#ffcf4d', [0, 1.02, .24], [.46, .46, .03], 0), kut('#2a2a2a', [.03, 1.1, .265], [.08, .22, .02], 0, [0, 0, -.45]), kut('#2a2a2a', [-.03, .94, .265], [.08, .22, .02], 0, [0, 0, -.45]), kut('#d23a30', [.26, .55, .25], [.1, .16, .06], 0)]);
+function onayYap() {                               // gurmenin verdiği duvar tabelası
+  const g = new THREE.Group(); g.add(birlestir([sil('#c9a24a', [0, 0, 0], .62, .08)].map(p => p.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI / 2)))));
+  const y = new THREE.Mesh(new THREE.CircleGeometry(.56, 24), new THREE.MeshBasicMaterial({ map: tuval(256, 256, x => { x.fillStyle = '#7a1f2b'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#ffdf7a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = YAZI(46); x.fillText('Gurme', 128, 104); x.font = YAZI(40); x.fillText('Onaylı', 128, 152); x.font = YAZI(38); x.fillText('★★★', 128, 206); x.fillText('★', 128, 52); }) })); y.position.z = .05; g.add(y); return g;
+}
 // Kurye: mahallede motorla, sahilde deniz motoruyla gider (öne, +z yönüne bakar)
 const temizlikciYap = () => karakter({ govde: '#6fb7c9', onluk: '#f2c230', sac: '#5a3420', ortu: '#e8604c', uzunKol: 1, pantolon: '#3a5a78' });
 function paspasYap() { const g = new THREE.Group(); g.add(birlestir([sil('#c98a4a', [0, -.12, 0], .028, 1.35), kut('#4b91c9', [0, -.78, .02], [.34, .07, .16], .02), top_('#f4f1ea', [0, -.86, .03], [.25, .07, .17])])); g.position.set(.12, .95, .5); return g; }
