@@ -205,7 +205,7 @@ function esya(geo) { return new THREE.Mesh(geo, MAT); }
 
 /* ---------- MOBİLYA ---------- */
 function masaYap(tur) {                            // 0 salon, 1 bahçe, 2 iskele, 3 okey, 4 kafe
-  if (tur === 3) return okeyMasasi(); if (tur === 5) return bufeMasasi(); const bahce = tur === 1, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8'], 0, ['#e9dcc3', '#3a2d25', '#b8653a', '#3a2d25']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
+  if (tur === 3) return okeyMasasi(); if (tur === 5) return bufeMasasi(); if (tur === 6) return makaraMasa(); const bahce = tur === 1, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8'], 0, ['#e9dcc3', '#3a2d25', '#b8653a', '#3a2d25']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
   for (const y of [-1, 1]) { l.push(kut(otur, [y, .43, 0], [.52, .09, .52], .04), kut(sirt, [y * 1.25, .75, 0], [.07, .6, .5], .03)); for (const a of [-.2, .2]) for (const b of [-.2, .2]) l.push(sil('#6d4025', [y + a, .2, b], .03, .4)); }
   if (bahce) l.push(sil('#e8e2d4', [0, 1.3, 0], .035, 1.2));
   return birlestir(l);
@@ -214,6 +214,32 @@ function bufeMasasi() {                            // pötikare örtülü kare m
   const l = [sil('#8f979f', [0, .36, 0], .06, .7), sil('#8f979f', [0, .03, 0], .3, .05), kut('#fff8ec', [0, .7, 0], [1.06, .14, 1.06], .02)];
   for (let i = 0; i < 6; i++) for (let j = i % 2; j < 6; j += 2) l.push(parca(DUZ, '#d23a30', [-.442 + i * .177, .774, -.442 + j * .177], [.177, .177, 1], [-Math.PI / 2, 0, 0]));
   for (const y of [-1, 1]) l.push(parca(SILLER[1], '#c4302a', [y, .43, 0], [.28, .1, .28]), parca(SILLER[1], '#f4f1ea', [y, .37, 0], [.285, .03, .285]), parca(SILLER[0], '#8f979f', [y, .2, 0], [.05, .36, .05]), parca(SILLER[1], '#8f979f', [y, .03, 0], [.2, .04, .2]));
+  return birlestir(l);
+}
+function makaraMasa() {                            // kablo makarasından masa, fıçıdan tabure
+  const l = [parca(SILLER[2], '#d6ab74', [0, .73, 0], [.58, .08, .58]), parca(SILLER[2], '#2f9fb0', [0, .775, 0], [.4, .012, .4]), parca(SILLER[2], '#e2bd88', [0, .78, 0], [.33, .014, .33]), parca(SILLER[1], '#a5763f', [0, .38, 0], [.27, .62, .27]), parca(SILLER[1], '#e6d3a3', [0, .4, 0], [.29, .16, .29]), parca(SILLER[2], '#c0925a', [0, .05, 0], [.46, .08, .46])];
+  for (const y of [-1, 1]) l.push(parca(SILLER[1], '#a9723f', [y, .21, 0], [.25, .42, .25]), parca(SILLER[1], '#4b5560', [y, .3, 0], [.258, .04, .258]), parca(SILLER[1], '#4b5560', [y, .12, 0], [.258, .04, .258]), parca(SILLER[1], '#fffaf0', [y, .44, 0], [.27, .07, .27]), parca(SILLER[1], '#2f9fb0', [y, .47, 0], [.22, .05, .22]));
+  return birlestir(l);
+}
+// Balıkçı kayığı: x -5.6..7.1, z -5.7..-3; güvertesi kıyıyla aynı boyda, tezgâhlar içinde durur
+function balikciKayigi() {
+  const X0 = -5.6, X1 = 7.1, C = -4.35, en = x => { const q = (x - 3.4) / (X1 - 3.4), r = (X0 + 1.6 - x) / 1.6; return 1.33 * (q > 0 ? Math.sqrt(Math.max(0, 1 - q * q)) : r > 0 ? 1 - .22 * r * r : 1); }, kalk = x => x > 3.4 ? ((x - 3.4) / (X1 - 3.4)) ** 2 * .42 : 0;
+  const govde = (r, y0, y1, k0, k1) => { const g = new THREE.BoxGeometry(X1 - X0, 1, 1, 20, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (X0 + X1) / 2, u = p.getY(i) > 0; p.setXYZ(i, x, u ? y1 : y0, C + p.getZ(i) * 2 * en(x) * (u ? k1 : k0)); } const d = g.toNonIndexed(); d.computeVertexNormals(); return parca(d, r, [0, 0, 0]); };
+  const l = [govde('#c4382c', -.95, -.5, .7, .88), govde('#2b8fa3', -.5, -.03, .88, .98), govde('#c9965c', -.1, -.005, .97, .97)];
+  for (let i = -5; i < 7; i++) l.push(kut('#a87642', [i, .002, C], [.03, .012, en(i) * 1.9], 0));
+  const N_ = 20; for (const y of [-1, 1]) for (let i = 0; i < N_; i++) { const a = X0 + (X1 - X0) * (1 - (1 - i / N_) ** 1.6), b = X0 + (X1 - X0) * (1 - (1 - (i + 1) / N_) ** 1.6), za = y * en(a), zb = y * en(b), u = Math.hypot(b - a, zb - za) + .04, o = -Math.atan2(zb - za, b - a), h = (kalk(a) + kalk(b)) / 2, x = (a + b) / 2, z = C + (za + zb) / 2; l.push(kut('#fffaf0', [x, .14 + h / 2, z], [u, .3 + h, .09], 0, [0, o, 0]), kut('#c4382c', [x, .31 + h, z], [u, .07, .17], 0, [0, o, 0])); }
+  l.push(kut('#fffaf0', [X0, .14, C], [.09, .3, 2.06], 0), kut('#c4382c', [X0, .31, C], [.17, .07, 2.12], 0), kut('#8a5430', [X1 + .02, .45, C], [.16, 1.1, .16], .03, [0, 0, -.2]));
+  // tente direkleri, gönder, bayrak
+  for (const x of [-3.8, 3.8]) for (const [z, h] of [[-5.25, 2.45], [-4.2, 2.8]]) l.push(sil('#fffaf0', [x, h / 2, z], .05, h)); l.push(sil('#8a5430', [0, 2.8, -5.35], .07, 5.6), kut('#c4382c', [.45, 5.1, -5.35], [.8, .42, .03], 0));
+  // buzda balık kasaları, yedek ağ, can simidi
+  for (const [x, z] of [[-4.75, -3.75], [4.35, -4.6]]) { l.push(kut('#b98a4a', [x, .2, z], [.9, .38, .62], .02), kut('#e9f6fa', [x, .39, z], [.8, .05, .52], 0)); for (let i = 0; i < 3; i++) l.push(parca(TOPLAR[0], i % 2 ? '#7299ad' : '#9fc0cf', [x - .26 + i * .26, .45, z], [.1, .06, .24], [0, .25, 0])); }
+  l.push(parca(TOPLAR[1], '#2f7f86', [5.3, .16, -4.3], [.5, .22, .4])); for (const [x, z] of [[5, -4.1], [5.5, -4.5], [5.4, -4]]) l.push(parca(TOPLAR[0], '#f08a2e', [x, .36, z], [.1, .1, .1])); return birlestir(l);
+}
+function samandiraYap() { return birlestir([parca(SILLER[1], '#c4382c', [0, .1, 0], [.3, .3, .3]), parca(SILLER[1], '#fffaf0', [0, .32, 0], [.24, .16, .24]), parca(KONI, '#c4382c', [0, .62, 0], [.17, .46, .17]), top_('#ffe39a', [0, .9, 0], .06)]); }
+function sahilSus() {                              // ağ kurutma askısı, varil ve kasalar
+  const l = []; for (const x of [-10.6, -8]) l.push(sil('#7a5233', [x, .85, 4.2], .07, 1.7)); l.push(sil('#8a5f3a', [-9.3, 1.62, 4.2], .045, 2.9, [0, 0, Math.PI / 2])); for (let i = 0; i < 6; i++) l.push(parca(TOPLAR[0], '#f08a2e', [-10.35 + i * .42, 1.56, 4.24], [.09, .09, .09]));
+  for (const x of [-6.52, 6.52]) l.push(parca(SILLER[1], '#a9723f', [x, .33, 5.52], [.33, .66, .33]), parca(SILLER[1], '#4b5560', [x, .5, 5.52], [.34, .05, .34]), parca(SILLER[1], '#4b5560', [x, .17, 5.52], [.34, .05, .34]), parca(TOPLAR[1], '#5f9a4a', [x, .78, 5.52], [.36, .2, .34]), ...[[-.15, .1], [.14, .12], [0, -.14], [.02, .22]].map(([a, b], i) => parca(ELMAS, i % 2 ? '#ffffff' : '#f0c23c', [x + a, .96, 5.52 + b], [.08, .08, .08])));
+  const SIM = new THREE.TorusGeometry(.26, .08, 5, 12); l.push(parca(SIM, '#f7f3ea', [4.2, .55, 6.26])); for (let i = 0; i < 4; i++) l.push(kut('#d23a30', [4.2 + Math.cos(i * 1.571 + .785) * .26, .55 + Math.sin(i * 1.571 + .785) * .26, 6.26], [.17, .17, .175], 0, [0, 0, i * 1.571 + .785]));
   return birlestir(l);
 }
 function dolapYap() {                              // cam kapılı içecek dolabı
