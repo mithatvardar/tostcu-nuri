@@ -261,7 +261,8 @@ const MASA = { masa1: [-4.3, -.1], masa2: [4.3, -.1], masa3: [-4.3, 3.7], masa4:
 const ISKELE = { salonA: [9.9, -.1], salonB: [15.7, -1.9], salonC: [15.7, 3.6] };
 const YERLESIM = { 1: { masa2: [4.6, -3] }, 2: ISKELE, 3: { masa1: [-5, -.1], masa2: [5, -.1] } };   // dükkânın kendine özel masa yerleri
 // Yuvarlak mutfak: dört salonun kesiştiği yer. Açılar öne (+z) göre, tezgâhların önü dışarı bakar.
-const YUV = { kare: { tezgah2: 'tost2', ayran2: 'ayran2', izgara: 'sucuk', usta3: 'sucuk' }, x: 7.1, z: -5.1, r: 2.8, masa: { masa2: [1.2, -2.7], salonA: [11.3, -2.2], buyukD: [10.9, -8.1], buyukF: [14.7, -8.1] }, aci: { sucuk: 0, tost: -72, ayran: 72, tost2: 144, ayran2: -144 } };
+const YUV = { kare: { tezgah2: 'tost2', ayran2: 'ayran2', izgara: 'sucuk', usta3: 'sucuk' }, x: 7.1, z: -5.1, r: 2.8, masa: { masa2: [1.2, -2.7], salonA: [13.1, -2.4], salonB: [10, 1], salonC: [13.1, 4.2],
+  buyukA: [12, -12.5], buyukE: [15.6, -12.5], buyukB: [19.2, -12.5], buyukD: [12, -8.2], buyukF: [15.6, -8.2], buyukC: [19.2, -8.2] }, aci: { sucuk: 0, tost: -72, ayran: 72, tost2: 144, ayran2: -144 } };
 const yuvAcik = () => K.subeler[1].acik.includes('yuvarlak'), yuvNokta = (ad, r) => { const a = YUV.aci[ad] * Math.PI / 180; return [YUV.x + Math.sin(a) * r, YUV.z + Math.cos(a) * r, a]; };
 const kareYeri = a => K.sube !== 1 || !yuvAcik() ? a : YUV.masa[a.id] ? { ...a, x: YUV.masa[a.id][0], z: YUV.masa[a.id][1] } : YUV.kare[a.id] ? (([x, z]) => ({ ...a, x, z }))(yuvNokta(YUV.kare[a.id], 4)) : a.x === 2.3 && a.z === -3.4 ? { ...a, x: -2.4 } : a;
 const masaYeri = (no, ad) => { if (no === 1 && yuvAcik() && YUV.masa[ad]) return YUV.masa[ad]; const [x, z] = YERLESIM[no] && YERLESIM[no][ad] || MASA[ad]; return [ad.startsWith('masa') ? x * TEMALAR[no].ayna : x, z]; };
@@ -288,8 +289,8 @@ function duvarKur() {
     } };
   const salon = acik('salon') && K.sube !== 2, buyuk = salon && acik('buyuk'), iskele = acik('salon') && K.sube === 2, cilt = acik('cilt'), masaj = acik('masaj'), gelin = acik('gelin'), arka = acik('arka'), wc = B && acik('tuvalet'), yuv = B && acik('yuvarlak');
   if (arka) {                                      // arka salon: aradaki duvar alçalır, iki yanından geçilir
-    duvar(-7.2, -5.65, -5.2, -5, 1); if (yuv) duvar(-4.1, 2.4, -5.2, -5, 1); else { duvar(-4.1, 5.3, -5.2, -5, 1); duvar(6.9, 7.2, -5.2, -5, 1); } if (!wc) duvar(-11.2, -7.2, -5.2, -5, 1);
-    duvar(-11.2, 7.2, -16.2, -16, 2.7); duvar(-11.2, -11, -16, -5.2, yk); if (buyuk) { duvar(7, 7.2, -16.2, -10.6, yk); if (!yuv) duvar(7, 7.2, -8.2, -5.2, 1); } else duvar(7, 7.2, -16.2, -5.2, yk);
+    duvar(-7.2, -5.65, -5.2, -5, 1); if (yuv) duvar(-4.1, -.3, -5.2, -5, 1); else { duvar(-4.1, 5.3, -5.2, -5, 1); duvar(6.9, 7.2, -5.2, -5, 1); } if (!wc) duvar(-11.2, -7.2, -5.2, -5, 1);
+    duvar(-11.2, 7.2, -16.2, -16, 2.7); duvar(-11.2, -11, -16, -5.2, yk); if (buyuk) { duvar(7, 7.2, -16.2, yuv ? -12.5 : -10.6, yk); if (!yuv) duvar(7, 7.2, -8.2, -5.2, 1); } else duvar(7, 7.2, -16.2, -5.2, yk);
   } else duvar(-7.2, 7.2, -5.2, -5, 2.7);
   if (wc) {                                        // tuvalet dükkânın sol kenarını baştan sona kaplar
     duvar(-11.2, -7.2, -5.2, -5, arka ? 1.5 : 2.7); duvar(-11.2, -11, -5, 6.2, yk); duvar(-11, -7.2, 6, 6.2, .7); duvar(-7.2, -7, -5, -1.8, yk); duvar(-7.2, -7, -1.8, -.2, 1); duvar(-7.2, -7, 1.4, 6.2, 1);
@@ -300,7 +301,7 @@ function duvarKur() {
     let z = -5; for (const [a, b] of [...(gelin ? [[-2.6, -1]] : []), ...(masaj ? [[2.4, 4]] : [])]) { duvar(7, 7.2, z, a, 1); z = b; } duvar(7, 7.2, z, 6.2, 1); duvar(7.2, 15, .8, 1, 1);
     if (gelin) { duvar(7.2, 15.2, -5.2, -5, 2.7); duvar(15, 15.2, -5, 1, 1); } if (masaj) { duvar(15, 15.2, 1, 6.2, 1); duvar(7.2, 15, 6, 6.2, .7); }
   } else if (salon || iskele) { if (!yuv) duvar(7, 7.2, -5, -1.2, 1); duvar(7, 7.2, 2.4, 6.2, 1); } else duvar(7, 7.2, -5, 6.2, yk);
-  if (yuv) { for (const [x, z] of [[2.55, -5.1], [7.1, 2.25], [7.1, -10.45], [14.25, -5.1]]) { l.push(kut('#fbf6ea', [x, .62, z], [.44, 1.24, .44], .03), kut('#c4302a', [x, 1.05, z], [.47, .1, .47], .02), kut(A, [x, 1.29, z], [.56, .12, .56], .03), top_('#fff3b0', [x, 1.5, z], .16), sil('#4b2d1c', [x, 1.38, z], .09, .08)); engel.push([x - .24, x + .24, z - .24, z + .24]); }
+  if (yuv) { for (const [x, z] of [[-.15, -5.1], [7.1, 2.25], [7.1, -12.35], [14.25, -5.1]]) { l.push(kut('#fbf6ea', [x, .62, z], [.44, 1.24, .44], .03), kut('#c4302a', [x, 1.05, z], [.47, .1, .47], .02), kut(A, [x, 1.29, z], [.56, .12, .56], .03), top_('#fff3b0', [x, 1.5, z], .16), sil('#4b2d1c', [x, 1.38, z], .09, .08)); engel.push([x - .24, x + .24, z - .24, z + .24]); }
     for (let i = 0; i < 9; i++) { const a = (i * 10 + 5) * Math.PI / 180, x = Math.cos(a) * YUV.r, z = Math.sin(a) * YUV.r; engel.push([YUV.x - x, YUV.x + x, YUV.z - z, YUV.z + z]); } }
   if (buyuk) { if (!yuv) duvar(7.2, 11.6, -5.2, -5, 1); duvar(14.4, 21.2, -5.2, -5, 1); if (!arka) duvar(7, 7.2, -16.2, -5.2, yk); duvar(21, 21.2, -16, -5.2, yk); duvar(7.2, 21.2, -16.2, -16, 2.7); }
   if (salon) { if (!buyuk) duvar(7.2, 15.2, -5.2, -5, 2.7); duvar(15, 15.2, -5, 6.2, yk); duvar(7.2, 15, 6, 6.2, .7); }
