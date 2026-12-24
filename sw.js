@@ -10,9 +10,8 @@ async function parca(yanit, aralik) {
   if (bas > son) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${n}` } });
   return new Response(v.slice(bas, son + 1), { status: 206, headers: { 'Content-Type': yanit.headers.get('Content-Type') || 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${bas}-${son}/${n}`, 'Content-Length': String(son - bas + 1) } });
 }
-// /2/ ayrı deneme sayfası, ona karışmaz
 self.addEventListener('fetch', e => {
-  const q = e.request; if (q.method !== 'GET' || new URL(q.url).origin !== location.origin || new URL(q.url).pathname.includes('/2/')) return;
+  const q = e.request; if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
   if (q.mode === 'navigate') {   // önce internet (yeni sürüm hemen gelsin), 3 sn'de gelmezse kayıtlısı
     e.respondWith((async () => {
       const kayitli = await (await caches.open(SURUM)).match('./'), net = fetch(q, { cache: 'no-cache' }).then(r => r.ok || !kayitli ? r : kayitli);
