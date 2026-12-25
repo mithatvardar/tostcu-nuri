@@ -314,7 +314,7 @@ function duvarKur() {
       for (let i = 0; i <= n; i++) { const q = t / 2 + (u - t) * i / n; ust.push(kut(A, w > b ? [x0 + q, (h + 2.6) / 2, (z0 + z1) / 2] : [(x0 + x1) / 2, (h + 2.6) / 2, z0 + q], [t, 2.6 - h, t], .02)); }
     } };
   const salon = acik('salon') && K.sube !== 2, buyuk = salon && acik('buyuk'), iskele = acik('salon') && K.sube === 2, cilt = acik('cilt'), masaj = acik('masaj'), gelin = acik('gelin'), arka = acik('arka'), wc = B && acik('tuvalet'), yuv = B && acik('yuvarlak');
-  if (H && arka) engel.push([-5.75, 7.2, -5.85, -3], [-40, -11, -30, -1.7], [-40, 7.2, -30, -14], ...(acik('uzun') ? [[7, 7.2, -14, -11.2], [7, 7.2, -7.8, -3]] : [[7, 7.2, -14, -3]]), [-7.18, -7.02, -2.98, -2.82], [-10.9, -9.7, -13.9, -12.9], [5.7, 6.9, -13.9, -13]);   // tekne ve platformun kenarları
+  if (H && arka) engel.push([-4.65, 7.2, -5.85, -3], [-40, -11, -30, -1.7], [-40, 7.2, -30, -14], ...(acik('uzun') ? [[7, 7.2, -14, -11.2], [7, 7.2, -7.8, -3]] : [[7, 7.2, -14, -3]]), [-7.18, -7.02, -2.98, -2.82], [-10.9, -9.7, -13.9, -12.9], [5.7, 6.9, -13.9, -13]);   // tekne ve platformun kenarları
   else if (arka) {                                 // arka salon: aradaki duvar alçalır, iki yanından geçilir
     duvar(-7.2, -5.65, -5.2, -5, 1); if (yuv) duvar(-4.1, -.3, -5.2, -5, 1); else { duvar(-4.1, 5.3, -5.2, -5, 1); duvar(6.9, 7.2, -5.2, -5, 1); } if (!wc) duvar(-11.2, -7.2, -5.2, -5, 1);
     duvar(-11.2, 7.2, -16.2, -16, 2.7); duvar(-11.2, -11, -16, -5.2, yk); if (buyuk) { duvar(7, 7.2, -16.2, yuv ? -12.5 : -10.6, yk); if (!yuv) duvar(7, 7.2, -8.2, -5.2, 1); } else duvar(7, 7.2, -16.2, -5.2, yk);
@@ -413,7 +413,7 @@ function sahilKur() {                              // tahta güverte, kıyıya b
   const g = karolu('#fff', '#fff', -7.2, 7.2, -3, 6.2, .01, 1), t = tuval(512, 512, x => {
     const R = ['#c99a63', '#bd8d57', '#d3a670', '#b98852', '#caa06b']; for (let i = 0; i < 8; i++) { x.fillStyle = R[i * 3 % 5]; x.fillRect(0, i * 64, 512, 64); x.fillStyle = '#8a6238'; x.fillRect(0, i * 64, 512, 4); const b = i * 197 % 512; x.fillRect(b, i * 64, 4, 64); x.fillStyle = '#7a5530'; for (const q of [b - 14, b + 14]) for (const e of [18, 46]) x.fillRect(q, i * 64 + e, 5, 5); x.strokeStyle = '#a97c4a'; x.lineWidth = 2; x.beginPath(); x.moveTo(b + 60, i * 64 + 30); x.quadraticCurveTo(b + 150, i * 64 + 18, b + 260, i * 64 + 34); x.stroke(); } });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3.6, 2.3); g.material.map = t;
-  ekle(balikciKayigi(), 0, 0); ekle(sahilSus(), 0, 0);
+  O.kayikM = ekle(balikciKayigi(acik('arka')), 0, 0); ekle(sahilSus(), 0, 0);
   const ag = tuval(256, 256, x => { x.clearRect(0, 0, 256, 256); x.strokeStyle = '#2f7f86'; x.lineWidth = 5; for (let i = -256; i < 512; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 256, 256); x.moveTo(i + 256, 0); x.lineTo(i, 256); x.stroke(); } }), M_ = new THREE.MeshStandardMaterial({ map: ag, alphaTest: .4, side: THREE.DoubleSide, roughness: 1 });
   for (const [x, y, z, w, h, r] of [[-9.3, .98, 4.35, 2.4, 1.3, [-.25, 0, 0]], [-4.2, .5, 6.24, 2.2, .75, [0, 0, 0]]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M_); m.position.set(x, y, z); m.rotation.set(...r); dunya.add(m); }
   // direkler arasında ampuller
@@ -670,7 +670,8 @@ function iskeleKur(canli) {
 }
 // Teknenin arkasında, denizin üstünde kazıklı ahşap platform. Tuvaletin arkasını da kaplar.
 function platformKur(canli) {
-  const s = new THREE.Shape(); [[-11.2, 1.8], [-7.2, 1.8], [-7.2, 3], [-5.7, 3], [-5.7, 5.9], [7.2, 5.9], [7.2, 14.2], [-11.2, 14.2]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y));   // y burada -z
+  if (canli && O.kayikM) { dunya.remove(O.kayikM); O.kayikM.geometry.dispose(); O.kayikM = ekle(balikciKayigi(true), 0, 0); }
+  const s = new THREE.Shape(); [[-11.2, 1.8], [-7.2, 1.8], [-7.2, 3], [-4.6, 3], [-4.6, 5.9], [7.2, 5.9], [7.2, 14.2], [-11.2, 14.2]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y));   // y burada -z
   const t = tuval(512, 512, DOKU.platform); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 4, 1 / 4); t.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshStandardMaterial({ map: t, roughness: .95 })); m.rotation.x = -Math.PI / 2; m.position.y = .014; m.receiveShadow = true; dunya.add(m);
   const p = O.platformM = platformYap(acik('uzun')); dunya.add(p); if (canli) { p.position.set(0, 0, -5.9); p.scale.set(1, 1, .01); O.uzayan = { m: p, t: 0, z: true }; }

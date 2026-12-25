@@ -284,8 +284,8 @@ function makaraMasa() {                            // kablo makarasından masa, 
   return birlestir(l);
 }
 // Balıkçı kayığı: x -5.6..7.1, z -5.7..-3; güvertesi kıyıyla aynı boyda, tezgâhlar içinde durur
-function balikciKayigi() {
-  const X0 = -5.6, X1 = 7.1, C = -4.35, en = x => { const q = (x - 3.4) / (X1 - 3.4), r = (X0 + 1.6 - x) / 1.6; return 1.33 * (q > 0 ? Math.sqrt(Math.max(0, 1 - q * q)) : r > 0 ? 1 - .22 * r * r : 1); }, kalk = x => x > 3.4 ? ((x - 3.4) / (X1 - 3.4)) ** 2 * .42 : 0;
+function balikciKayigi(kisa) {               // kisa: arka platform açılınca sol ucu kısalır, yanından rahat geçilir
+  const X0 = kisa ? -4.5 : -5.6, X1 = 7.1, C = -4.35, en = x => { const q = (x - 3.4) / (X1 - 3.4), r = (X0 + 1.6 - x) / 1.6; return 1.33 * (q > 0 ? Math.sqrt(Math.max(0, 1 - q * q)) : r > 0 ? 1 - .22 * r * r : 1); }, kalk = x => x > 3.4 ? ((x - 3.4) / (X1 - 3.4)) ** 2 * .42 : 0;
   const govde = (r, y0, y1, k0, k1) => { const g = new THREE.BoxGeometry(X1 - X0, 1, 1, 20, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (X0 + X1) / 2, u = p.getY(i) > 0; p.setXYZ(i, x, u ? y1 : y0, C + p.getZ(i) * 2 * en(x) * (u ? k1 : k0)); } const d = g.toNonIndexed(); d.computeVertexNormals(); return parca(d, r, [0, 0, 0]); };
   const l = [govde('#c4382c', -.95, -.5, .7, .88), govde('#2b8fa3', -.5, -.03, .88, .98), govde('#c9965c', -.1, -.005, .97, .97)];
   for (let i = -5; i < 7; i++) l.push(kut('#a87642', [i, .002, C], [.03, .012, en(i) * 1.9], 0));
@@ -294,7 +294,7 @@ function balikciKayigi() {
   // tente direkleri, gönder, bayrak
   for (const x of [-3.8, 3.8]) for (const [z, h] of [[-5.25, 2.45], [-4.2, 2.8]]) l.push(sil('#fffaf0', [x, h / 2, z], .05, h)); l.push(sil('#8a5430', [0, 2.8, -5.35], .07, 5.6), kut('#c4382c', [.45, 5.1, -5.35], [.8, .42, .03], 0));
   // buzda balık kasaları, yedek ağ, can simidi
-  for (const [x, z] of [[-4.75, -3.75], [4.35, -4.6]]) { l.push(kut('#b98a4a', [x, .2, z], [.9, .38, .62], .02), kut('#e9f6fa', [x, .39, z], [.8, .05, .52], 0)); for (let i = 0; i < 3; i++) l.push(parca(TOPLAR[0], i % 2 ? '#7299ad' : '#9fc0cf', [x - .26 + i * .26, .45, z], [.1, .06, .24], [0, .25, 0])); }
+  for (const [x, z] of [...(kisa ? [] : [[-4.75, -3.75]]), [4.35, -4.6]]) { l.push(kut('#b98a4a', [x, .2, z], [.9, .38, .62], .02), kut('#e9f6fa', [x, .39, z], [.8, .05, .52], 0)); for (let i = 0; i < 3; i++) l.push(parca(TOPLAR[0], i % 2 ? '#7299ad' : '#9fc0cf', [x - .26 + i * .26, .45, z], [.1, .06, .24], [0, .25, 0])); }
   l.push(parca(TOPLAR[1], '#2f7f86', [5.3, .16, -4.3], [.5, .22, .4])); for (const [x, z] of [[5, -4.1], [5.5, -4.5], [5.4, -4]]) l.push(parca(TOPLAR[0], '#f08a2e', [x, .36, z], [.1, .1, .1])); return birlestir(l);
 }
 // Midye kayığı: iki ucu sivri, sarı lacivert. Tezgâhın içine takılır, kökü tezgâhın ortasıdır
