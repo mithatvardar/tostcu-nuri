@@ -259,7 +259,8 @@ const laptopGeo = birlestir([kut('#aeb6bf', [0, .015, 0], [.42, .025, .3], .01),
 const sucukGeo = birlestir([kut('#d99a4e', [0, .05, 0], [.5, .1, .26], .04), kut('#75b05c', [0, .1, .02], [.46, .025, .27], .01), ...[-.17, -.06, .05, .16].map((x, i) => sil(i % 2 ? '#a8321f' : '#c0452a', [x, .135, .05], .075, .03, [.5, 0, .25])), kut('#c98740', [0, .19, -.03], [.5, .1, .22], .045, [-.22, 0, 0])]).geometry;
 const midyeGeo = birlestir([sil('#fffaf0', [0, .03, 0], .27, .04), ...[-.13, .03, .17].flatMap((x, i) => [top_('#2b2f45', [x - .02, .08, .01], [.075, .05, .17], [0, .25 - i * .2, 0]), top_('#e9a94f', [x - .02, .115, .01], [.055, .03, .13], [0, .25 - i * .2, 0]), top_('#3a3f5c', [x - .05, .16, -.03], [.02, .07, .15], [0, .25 - i * .2, .5])]), top_('#f6d23c', [.02, .09, .2], [.08, .05, .05])]).geometry;
 const gozlemeGeo = birlestir([sil('#fffaf0', [0, .03, 0], .27, .04), kut('#e8c47c', [0, .075, 0], [.4, .05, .3], .01, [0, .3, 0]), kut('#f0d296', [.01, .125, 0], [.36, .05, .26], .01, [0, .12, 0]), ...[[-.1, .05], [.07, -.05], [.1, .07], [-.03, -.06]].map(([x, z]) => parca(SILLER[0], '#b87a35', [x, .152, z], [.035, .012, .03]))]).geometry;
-const ESYA = { gozleme: { geo: gozlemeGeo, h: .2 }, midye: { geo: midyeGeo, h: .2 },  tost: { geo: tostGeo, h: .2 }, sucuk: { geo: sucukGeo, h: .23 }, ayran: { geo: ayranGeo, h: .3 }, balik: { geo: balikGeo, h: .22 }, limon: { geo: limonGeo, h: .3 }, kahve: { geo: kahveGeo, h: .34 }, kek: { geo: kekGeo, h: .24 }, cay: { geo: cayGeo, h: .27 }, turk: { geo: turkGeo, h: .2 }, kurabiye: { geo: kurabiyeGeo, h: .14 } };
+const sogukGeo = birlestir([parca(KONI5, '#f7a8bd', [0, .15, 0], [.11, .3, .11], [Math.PI, 0, 0]), sil('#f7a8bd', [0, .17, 0], .085, .24), sil('#fff3ea', [0, .02, 0], .09, .03), top_('#fffaf0', [0, .31, 0], [.1, .07, .1]), top_('#fffaf0', [0, .37, 0], [.06, .05, .06]), top_('#d23a30', [.01, .425, 0], .03), sil('#2f9fb0', [.05, .4, -.03], .014, .26, [0, 0, -.25])]).geometry;
+const ESYA = { soguk: { geo: sogukGeo, h: .4 }, gozleme: { geo: gozlemeGeo, h: .2 }, midye: { geo: midyeGeo, h: .2 },  tost: { geo: tostGeo, h: .2 }, sucuk: { geo: sucukGeo, h: .23 }, ayran: { geo: ayranGeo, h: .3 }, balik: { geo: balikGeo, h: .22 }, limon: { geo: limonGeo, h: .3 }, kahve: { geo: kahveGeo, h: .34 }, kek: { geo: kekGeo, h: .24 }, cay: { geo: cayGeo, h: .27 }, turk: { geo: turkGeo, h: .2 }, kurabiye: { geo: kurabiyeGeo, h: .14 } };
 const paraGeo = birlestir([kut('#4f9d57', [0, .03, 0], [.38, .055, .2], .015), kut('#e8f3df', [0, .034, 0], [.09, .058, .205], .01)]).geometry;
 const kirliGeo = birlestir([sil('#f3ece0', [0, .02, 0], .2, .035), kut('#c98a3c', [.05, .05, .02], [.1, .05, .07], .02), kut('#8a4a1a', [-.07, .05, -.04], [.06, .04, .05], .015), top_('#d8402f', [0, .045, .1], [.05, .015, .04])]).geometry;
 const copGeo = birlestir([top_('#fffdf6', [0, .07, 0], [.15, .08, .13]), kut('#f4f1ea', [.17, .03, .1], [.24, .03, .2], .01, [0, .5, .1]), sil('#d8402f', [-.19, .08, .06], .075, .2, [1.5, 0, .7]), top_('#9a7434', [.02, .015, -.12], [.2, .012, .12])]).geometry;
@@ -269,7 +270,7 @@ function esya(geo) { return new THREE.Mesh(geo, MAT); }
 
 /* ---------- MOBİLYA ---------- */
 function masaYap(tur) {                            // 0 salon, 1 bahçe, 2 iskele, 3 okey, 4 kafe
-  if (tur === 3) return okeyMasasi(); if (tur === 10) return tavlaMasasi(); if (tur === 11) return yerSofrasi(); if (tur === 12) return okeyMasasi(true); if (tur === 5) return bufeMasasi(); if (tur === 6) return makaraMasa(); if (tur === 8) return berjerMasa(); const bahce = tur === 1 || tur === 7 || tur === 9, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8'], 0, ['#e9dcc3', '#3a2d25', '#b8653a', '#3a2d25'], 0, 0, ['#fffaf0', '#c0925a', '#2f9fb0', '#e2bd88'], 0, ['#c99a6a', '#26262b', '#33363c', '#c99a6a']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
+  if (tur === 3) return okeyMasasi(); if (tur === 10) return tavlaMasasi(); if (tur === 11) return yerSofrasi(); if (tur === 12) return okeyMasasi(true); if (tur === 13) return terasKoltuk(); if (tur === 14) return tadimMasasi(); if (tur === 5) return bufeMasasi(); if (tur === 6) return makaraMasa(); if (tur === 8) return berjerMasa(); const bahce = tur === 1 || tur === 7 || tur === 9, [ust, ayak, otur, sirt] = [['#b57743', '#a4683a', '#c8423a', '#8a5430'], ['#d23a30', '#f4f1ea', '#f4f1ea', '#f4f1ea'], ['#f7f3e8', '#e9e2d0', '#2f9fb0', '#f7f3e8'], 0, ['#e9dcc3', '#3a2d25', '#b8653a', '#3a2d25'], 0, 0, ['#fffaf0', '#c0925a', '#2f9fb0', '#e2bd88'], 0, ['#c99a6a', '#26262b', '#33363c', '#c99a6a']][tur], l = [sil(ust, [0, .74, 0], .56, .07), sil(ayak, [0, .37, 0], .06, .7), sil(ayak, [0, .03, 0], .3, .05)];
   for (const y of [-1, 1]) { l.push(kut(otur, [y, .43, 0], [.52, .09, .52], .04), kut(sirt, [y * 1.25, .75, 0], [.07, .6, .5], .03)); for (const a of [-.2, .2]) for (const b of [-.2, .2]) l.push(sil('#6d4025', [y + a, .2, b], .03, .4)); }
   if (bahce) l.push(sil('#e8e2d4', [0, 1.3, 0], .035, 1.2));
   return birlestir(l);
@@ -624,13 +625,18 @@ function kayikYap() {
   return birlestir([top_('#d23a30', [0, .12, 0], [1.25, .34, .55]), kut('#fffaf0', [0, .3, 0], [1.9, .07, .84], .03), kut('#a5703f', [0, .33, 0], [1.6, .05, .62], .02), kut('#c99a5b', [-.35, .4, 0], [.22, .06, .74], .02), kut('#c99a5b', [.4, .4, 0], [.22, .06, .74], .02), sil('#d9b27a', [.05, .47, .2], .025, 1.7, [0, .2, 1.45]), sil('#d9b27a', [.05, .47, -.2], .025, 1.7, [0, -.2, 1.45])]);
 }
 function tezgahYap(tur, cip) {                       // cip: yalnız üstündeki makine, dolapsız
-  const kafe = tur === 'kahve' || tur === 'kek', l = [kut(kafe ? '#2f4a48' : '#8a5230', [0, .45, 0], [2.4, .9, .95], .05), kut(kafe ? '#f6f2ea' : '#e9d3a8', [0, .93, 0], [kafe ? 2.6 : 2.52, .09, 1.05], .03)];
-  for (let i = -2; i <= 2; i++) l.push(kut(kafe ? '#3f625e' : '#a5663c', [i * .46, .45, .47], [.38, .66, .05], .02));
+  const soguk = tur === 'soguk', kafe = tur === 'kahve' || tur === 'kek' || soguk, l = [kut(soguk ? '#d98a9a' : kafe ? '#2f4a48' : '#8a5230', [0, .45, 0], [2.4, .9, .95], .05), kut(kafe ? '#f6f2ea' : '#e9d3a8', [0, .93, 0], [kafe ? 2.6 : 2.52, .09, 1.05], .03)];
+  for (let i = -2; i <= 2; i++) l.push(kut(soguk ? i % 2 ? '#fff3ea' : '#e8a3b0' : kafe ? '#3f625e' : '#a5663c', [i * .46, .45, .47], [.38, .66, .05], .02));
   if (tur === 'tost' || tur === 'balik') l.push(kut('#3a3d44', [-.6, 1.06, 0], [.95, .2, .7], .05), kut('#ff7a2e', [-.6, 1.165, 0], [.84, .03, .58], .01), kut('#b9bfc7', [-.6, 1.4, -.27], [.95, .56, .12], .05, [-.3, 0, 0]), sil('#2a2c31', [-.6, 1.62, -.12], .035, .6, [0, 0, Math.PI / 2]), kut('#d23a30', [-.25, 1.06, .36], [.07, .07, .03], .02));
   else if (tur === 'midye') {                      // buz dolu tepside kara kabuklu midyeler, limon kâsesi
     l.push(kut('#9aa4ad', [-.55, 1.03, 0], [1.16, .14, .8], .03), kut('#e6f4f8', [-.55, 1.11, 0], [1.06, .05, .7], .01));
     for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) l.push(parca(TOPLAR[0], (i + k) % 3 ? '#2b2f45' : '#e9a94f', [-.98 + i * .17, 1.16, -.25 + k * .165], [.06, .045, .085], [0, (i * 3 + k) % 4 * .3, 0]));
     l.push(sil('#2b8fa3', [.12, 1.02, .3], .13, .1)); for (const [a, b] of [[.07, .3], [.17, .33], [.12, .24]]) l.push(parca(TOPLAR[0], '#f6d23c', [a, 1.1, b], [.06, .05, .05]));
+  }
+  else if (tur === 'soguk') {                      // iki blender, dondurma kapları, buz kovası
+    for (const [x, r] of [[-1.05, '#f7a8bd'], [-.72, '#c99a6a']]) l.push(sil('#33363c', [x, 1.05, -.2], .13, .16), sil(r, [x, 1.28, -.2], .11, .3), sil('#eef6f8', [x, 1.46, -.2], .115, .06), sil('#26262b', [x, 1.51, -.2], .1, .05));
+    l.push(kut('#dfe7ee', [-.62, 1.01, .22], [1.1, .08, .42], .02)); ['#f7a8bd', '#fff3d6', '#7a4a32', '#9fd8b8'].forEach((r, i) => l.push(sil('#c9ced4', [-1.03 + i * .27, 1.07, .22], .12, .06), top_(r, [-1.03 + i * .27, 1.11, .22], [.11, .08, .11])));
+    l.push(sil('#c9ced4', [-.32, 1.1, -.2], .15, .24)); for (const [a, b] of [[-.38, -.24], [-.27, -.18], [-.32, -.13]]) l.push(kut('#e6f4f8', [a, 1.24, b], [.09, .09, .09], .01, [.4, a * 9, .3]));
   }
   else if (tur === 'gozleme') {                    // közün üstünde sac, pişen gözleme, hamur tahtası ve oklava
     l.push(kut('#8d7a66', [-.62, 1.03, 0], [1.08, .12, .86], .03), kut('#ff7a2e', [-.62, 1.1, 0], [.86, .03, .66], 0), parca(SILLER[2], '#33363c', [-.62, 1.16, 0], [.5, .07, .42]), parca(SILLER[2], '#4a4e55', [-.62, 1.2, 0], [.46, .02, .38]));
@@ -726,6 +732,7 @@ function ikon(x, tur, px, py, s = 1) {
   x.save(); x.translate(px, py); x.scale(s, s); x.lineWidth = 3; x.strokeStyle = '#5b2a10';
   if (tur === 'tost') { x.fillStyle = '#d8953a'; x.beginPath(); x.roundRect(-22, -17, 44, 34, 8); x.fill(); x.stroke(); x.fillStyle = '#ffc93f'; x.fillRect(-20, 7, 40, 5); x.beginPath(); for (const a of [-10, 0, 10]) { x.moveTo(a - 5, 3); x.lineTo(a + 5, -11); } x.stroke(); }
   else if (tur === 'sucuk') { x.fillStyle = '#d8953a'; x.beginPath(); x.ellipse(0, 8, 24, 11, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#6fae4a'; x.fillRect(-20, 0, 40, 6); x.fillStyle = '#c0392b'; for (const a of [-13, 0, 13]) { x.beginPath(); x.arc(a, -4, 8.5, 0, 7); x.fill(); x.stroke(); } }
+  else if (tur === 'soguk') { x.fillStyle = '#f7a8bd'; x.beginPath(); x.moveTo(-14, -8); x.lineTo(14, -8); x.lineTo(9, 24); x.lineTo(-9, 24); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(0, -8, 13, Math.PI, 0); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#d23a30'; x.beginPath(); x.arc(-3, -22, 4, 0, 7); x.fill(); x.lineWidth = 4; x.strokeStyle = '#2f9fb0'; x.beginPath(); x.moveTo(6, -14); x.lineTo(12, -27); x.stroke(); }
   else if (tur === 'gozleme') { x.fillStyle = '#f0d296'; x.beginPath(); x.moveTo(-23, 13); x.lineTo(-15, -13); x.lineTo(23, -13); x.lineTo(16, 13); x.closePath(); x.fill(); x.stroke(); x.beginPath(); x.moveTo(-19, 1); x.lineTo(19, 1); x.stroke(); x.fillStyle = '#b87a35'; for (const [a, b] of [[-9, -6], [5, -7], [14, -5], [-11, 7], [1, 8], [11, 6]]) { x.beginPath(); x.ellipse(a, b, 3.4, 2.2, 0, 0, 7); x.fill(); } }
   else if (tur === 'midye') { x.fillStyle = '#2b2f45'; x.beginPath(); x.ellipse(-2, 3, 23, 14, -.35, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#f0b355'; x.beginPath(); x.ellipse(-1, 0, 17, 8.5, -.35, 0, 7); x.fill(); x.fillStyle = '#fff3d0'; for (const [a, b] of [[-9, 3], [-2, 0], [5, -4], [-4, 5]]) { x.beginPath(); x.arc(a, b, 2, 0, 7); x.fill(); } x.fillStyle = '#f6d23c'; x.beginPath(); x.arc(15, 11, 8, 0, 7); x.fill(); x.stroke(); }
   else if (tur === 'balik') { x.fillStyle = '#d8953a'; x.beginPath(); x.ellipse(0, 7, 24, 12, 0, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#6fae4a'; x.fillRect(-20, 0, 40, 6); x.fillStyle = '#9cc3d6'; x.beginPath(); x.ellipse(4, -3, 18, 8, 0, 0, 7); x.moveTo(-12, -3); x.lineTo(-24, -12); x.lineTo(-24, 6); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#2a1710'; x.beginPath(); x.arc(13, -5, 2, 0, 7); x.fill(); }
@@ -745,3 +752,72 @@ function ikon(x, tur, px, py, s = 1) {
   else { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-14, -20); x.lineTo(14, -20); x.lineTo(10, 20); x.lineTo(-10, 20); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#4b91c9'; x.fillRect(-12, -6, 24, 12); }
   x.restore();
 }
+/* ---------- NURI COFFEE: CAM SALON ---------- */
+function yaprak(l, x, y, z, n, u, r) {             // dibinden açılan iri yapraklar
+  for (let i = 0; i < n; i++) { const a = i * 2.4, e = .45 + (i % 3) * .22, q = u * (.8 + (i % 2) * .3); l.push(parca(TOPLAR[0], r[i % r.length], [x + Math.cos(a) * q * .55, y + q * e, z + Math.sin(a) * q * .55], [q * .62, q * .07, q * .26], [0, -a, .75 - (i % 3) * .2])); }
+}
+function camBahceYap(y) {                          // yan duvar dibi çiçekliği
+  const l = [], Y = ['#3f7f4a', '#569a56', '#6fb060'], C = ['#e86a5a', '#f2b84a', '#f3a6b4'];
+  {
+    l.push(kut('#6b4a35', [y * 6.55, .22, -8.75], [.84, .44, 3.8], 0), kut('#3b2a20', [y * 6.55, .445, -8.75], [.7, .03, 3.66], 0));
+    for (let i = 0; i < 4; i++) { const z = -10.2 + i * .97; yaprak(l, y * 6.6, .45, z, 7, i % 2 ? .62 : .9, Y); if (i % 2) l.push(sil('#5a8a4a', [y * 6.4, .8, z + .3], .02, .6), parca(ELMAS, C[(i + (y > 0)) % 3], [y * 6.4, 1.14, z + .3], [.13, .13, .13])); }
+  }
+  return birlestir(l);
+}
+function camOrtaYap() {                            // ortadaki yuvarlak bitki adası
+  const l = [parca(SILLER[1], '#6b4a35', [0, .22, 0], [1.45, .44, 1.45]), parca(SILLER[1], '#3b2a20', [0, .445, 0], [1.32, .03, 1.32])], Y = ['#3f7f4a', '#569a56', '#7fbf6a'];
+  l.push(sil('#8a6a45', [0, 1.05, 0], .09, 1.2)); yaprak(l, 0, 1.45, 0, 11, 1.05, Y); for (let i = 0; i < 5; i++) { const a = i * 1.257; yaprak(l, Math.cos(a) * .85, .42, Math.sin(a) * .85, 6, .5, i % 2 ? Y : ['#8a74b8', '#569a56']); }
+  return birlestir(l);
+}
+function camCati(c) {                              // üstteki çatı kirişleri, asılı saksılar
+  const l = [], S_ = '#26262b', o = -9.1, cub = (a, b, k = .07) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], u = Math.hypot(dx, dy, dz); l.push(parca(KUTU, S_, a.map((v, i) => (v + b[i]) / 2), dx ? [u, k, k] : [k, k, u], dx ? [0, 0, 0] : [-Math.atan2(dy, dz), 0, 0])); };
+  for (const x of [-7.1, -2.37, 2.37, 7.1]) { cub([x, 2.5, -13.1], [x, 3.35, o]); cub([x, 3.35, o], [x, 2.5, -5.1]); } cub([-7.1, 3.35, o], [7.1, 3.35, o]); for (const z of [-11.1, -7.1]) cub([-7.1, 2.93, z], [7.1, 2.93, z], .05);
+  for (const x of [-4.7, 4.7]) { l.push(kut(S_, [x, 3.05, o], [.02, .6, .02], 0), parca(SILLER[1], '#f0e6d2', [x, 2.66, o], [.2, .22, .2])); for (let i = 0; i < 6; i++) { const a = i * 1.05; l.push(parca(TOPLAR[0], i % 2 ? '#569a56' : '#6fb060', [x + Math.cos(a) * .22, 2.6 - (i % 3) * .14, o + Math.sin(a) * .22], [.12, .24, .12])); } }
+  return birlestir(l);
+}
+function barYap() {                                // uzun barın bir parçası: ahşap tabla, siyah ayak, iki tabure
+  const l = [kut('#b9824f', [0, 1.04, 0], [3.4, .09, .7], 0), kut('#a26f41', [0, .985, .3], [3.4, .05, .08], 0), kut('#33363c', [0, .5, -.2], [3.2, .98, .08], 0), kut('#d9b25a', [0, .2, .1], [3.3, .04, .04], 0)];
+  for (const x of [-1.5, 1.5]) l.push(kut('#26262b', [x, .5, 0], [.07, 1, .55], 0)); for (const x of [0]) l.push(parca(SILLER[1], '#f0e6d2', [x, 1.17, -.12], [.1, .18, .1]), parca(TOPLAR[0], '#5f9a4a', [x, 1.34, -.12], [.17, .15, .15]));
+  for (const x of [-.82, .82]) { l.push(sil('#2f6f5c', [x, .75, .78], .27, .1), sil('#26262b', [x, .4, .78], .04, .7), sil('#26262b', [x, .03, .78], .22, .05), sil('#d9b25a', [x, .32, .78], .17, .03)); }
+  return birlestir(l);
+}
+function sogukSusYap() {                           // soğuk barın iki yanı: tahtanın ayağı ve büyük saksı
+  const l = []; for (const x of [-2.6, -1.6]) l.push(kut('#26262b', [x, .75, -.06], [.06, 1.5, .06], 0)); l.push(parca(SILLER[1], '#f0e6d2', [2.1, .28, 0], [.32, .56, .32])); yaprak(l, 2.1, .6, 0, 9, .85, ['#3f7f4a', '#569a56', '#7fbf6a']); return birlestir(l);
+}
+function terasKoltuk() {                           // alçak sehpa, iki tekli koltuk, arkada ikili kanepe
+  const l = [parca(SILLER[2], '#c99a6a', [0, .42, 0], [.56, .07, .56]), parca(SILLER[1], '#33363c', [0, .2, 0], [.3, .4, .3]), parca(SILLER[1], '#f0e6d2', [0, .5, .22], [.07, .1, .07]), top_('#ffd97a', [0, .57, .22], [.05, .06, .05])], T_ = '#5a4634', M = '#f1e7d6';
+  for (const y of [-1, 1]) l.push(kut(T_, [y * 1.05, .2, 0], [.78, .26, .84], .03), kut(M, [y * 1.02, .38, 0], [.62, .14, .66], .05), kut(T_, [y * 1.42, .55, 0], [.12, .56, .84], .03), kut(y < 0 ? '#d9824a' : '#2f6f6a', [y * 1.27, .62, 0], [.16, .4, .46], .06, [0, 0, y * -.2]));
+  l.push(kut(T_, [0, .2, -1.08], [1.7, .26, .8], .03), kut(M, [0, .38, -1.04], [1.54, .14, .62], .05), kut(T_, [0, .55, -1.44], [1.7, .56, .12], .03)); for (const [x, r] of [[-.55, '#2f6f6a'], [.55, '#d9824a']]) l.push(kut(r, [x, .62, -1.3], [.42, .38, .16], .06, [.2, 0, 0]));
+  return birlestir(l);
+}
+function terasYap(c) {                             // yüksek ahşap teras: gövde, basamaklar, siyah korkuluk, saksılar, ateş çanağı
+  const w = c.x1 - c.x0, b = c.z1 - c.z0, ox = (c.x0 + c.x1) / 2, oz = (c.z0 + c.z1) / 2, [k0, k1] = c.kapi, km = (k0 + k1) / 2, S_ = '#26262b', l = [kut('#8a6a4c', [ox, c.y / 2, oz], [w + .2, c.y, b + .2], 0), kut('#4d3a2e', [ox, c.y - .05, oz], [w + .3, .1, b + .3], 0)];
+  for (let i = 0; i < 5; i++) { const h = c.y * (i + .6) / 5, u = (c.x0 - .1 - 7.2) / 5; l.push(kut(i % 2 ? '#b98a5c' : '#a87a4e', [7.2 + u * (i + .5), h / 2, km], [u, h, k1 - k0], 0)); }
+  for (const z of [k0, k1]) l.push(kut(S_, [7.9, 1.25, z], [1.6, .06, .06], 0, [0, 0, .52]));
+  for (let i = 0; i < 14; i++) l.push(kut(i % 2 ? '#7d5c40' : '#94714f', [c.x0 + w * (i + .5) / 14, c.y / 2 - .06, c.z1 + .11], [w / 14 - .04, c.y - .12, .04], 0));
+  const kor = (x0, z0, x1, z1) => { const u = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(u / 1.5)), yan = x0 === x1; l.push(kut('#c99a6a', [(x0 + x1) / 2, c.y + .84, (z0 + z1) / 2], yan ? [.12, .06, u + .1] : [u + .1, .06, .12], 0)); for (let i = 0; i <= n; i++) l.push(kut(S_, [x0 + (x1 - x0) * i / n, c.y + .42, z0 + (z1 - z0) * i / n], [.06, .84, .06], 0)); };
+  kor(c.x0, c.z0, c.x1, c.z0); kor(c.x1, c.z0, c.x1, c.z1); kor(c.x0, c.z1, c.x1, c.z1); kor(c.x0, c.z0, c.x0, k0); kor(c.x0, k1, c.x0, c.z1);
+  for (const x of [c.x0, c.x1]) for (const z of [c.z0, c.z1]) l.push(kut(S_, [x, c.y + 1.27, z], [.08, 2.54, .08], 0));
+  for (const [x, z] of [[c.x0 + .5, c.z0 + .5], [c.x1 - .45, c.z0 + .5], [13.2, c.z0 + .45]]) { l.push(parca(SILLER[1], '#e8ddc8', [x, c.y + .24, z], [.28, .48, .28])); yaprak(l, x, c.y + .5, z, 7, .6, ['#3f7f4a', '#6fb060']); }
+  for (let i = 0; i < 9; i++) l.push(parca(TOPLAR[1], i % 2 ? '#5f9a4a' : '#4f8840', [c.x0 + .5 + i * .95, .3, c.z1 + 1.1 + (i % 2) * .3], [.5, .45, .45]));
+  return birlestir(l);
+}
+function terasCam(c) { const g = [], p = (x0, z0, x1, z1) => { const q = new THREE.PlaneGeometry(Math.hypot(x1 - x0, z1 - z0), .7); if (x0 === x1) q.rotateY(Math.PI / 2); q.translate((x0 + x1) / 2, c.y + .45, (z0 + z1) / 2); g.push(q); }; p(c.x0, c.z0, c.x1, c.z0); p(c.x1, c.z0, c.x1, c.z1); p(c.x0, c.z1, c.x1, c.z1); return THREE.mergeGeometries(g); }
+function tadimMasasi() {                           // kalın ahşap masa, ortada tadım bardakları, dört tabure
+  const l = [kut('#8a5f3a', [0, .72, 0], [1.24, .1, 1.24], .02), kut('#26262b', [0, .36, 0], [.14, .66, .14], 0), kut('#26262b', [0, .04, 0], [.8, .06, .8], 0), kut('#3a2d25', [0, .785, 0], [.46, .03, .46], 0)];
+  for (const a of [-.11, .11]) for (const b of [-.11, .11]) l.push(sil('#fffaf0', [a, .83, b], .07, .07), sil('#5a3420', [a, .866, b], .058, .006));
+  for (const [x, z] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) l.push(sil('#b0653a', [x, .45, z], .27, .09), sil('#26262b', [x, .22, z], .05, .4), sil('#26262b', [x, .03, z], .2, .05)); return birlestir(l);
+}
+function kavurmaDuvar(c) {                         // arka duvar: kahve kavanozlu raflar, dünya haritası yerine çuval kumaşları
+  const l = [], z = c.z0 + .12; for (const y of [1.3, 1.95]) { l.push(kut('#8a5f3a', [-9.2, y, z + .08], [3.6, .07, .34], 0)); for (let i = 0; i < 9; i++) l.push(sil(['#5a3420', '#7a4a2a', '#3a2216', '#9a6a3c'][(i + (y > 1.5)) % 4], [-10.8 + i * .4, y + .2, z + .08], .12, .3), sil('#d9b25a', [-10.8 + i * .4, y + .37, z + .08], .125, .05)); }
+  return l;
+}
+function kavurmaYap() {                            // kavurma makinesi, baca, soğutma teknesi, çuvallar, terazi
+  const l = [], K_ = '#26262b', B = '#b5533a', S_ = '#d9b25a';
+  l.push(kut(K_, [-13.05, .35, -12.1], [1.7, .7, 1.2], .04), sil(B, [-13.05, 1.25, -12.1], .62, 1.3, [0, 0, Math.PI / 2]), sil(S_, [-12.38, 1.25, -12.1], .64, .08, [0, 0, Math.PI / 2]), sil(K_, [-12.32, 1.25, -12.1], .5, .06, [0, 0, Math.PI / 2]), sil(S_, [-12.28, 1.25, -12.1], .12, .08, [0, 0, Math.PI / 2]), sil('#c9ced4', [-13.3, 2.25, -12.1], .13, 1.4), parca(KONI, S_, [-12.85, 2.08, -12.1], [.42, .5, .42], [Math.PI, 0, 0]), top_('#5a3420', [-12.85, 2.3, -12.1], [.36, .1, .36]));
+  l.push(parca(SILLER[2], K_, [-12.1, .36, -11.35], [.6, .72, .6]), parca(SILLER[2], S_, [-12.1, .74, -11.35], [.84, .14, .84]), parca(SILLER[2], '#5a3420', [-12.1, .8, -11.35], [.76, .05, .76]));
+  for (const [x, y, z, r] of [[-13.75, .3, -9.2, '#c9a878'], [-13.7, .3, -8.4, '#b8935f'], [-13.75, .3, -7.6, '#c9a878'], [-13.75, .8, -8.8, '#d2b488'], [-13.7, .3, -6.7, '#b8935f']]) l.push(parca(TOPLAR[1], r, [x, y, z], [.42, .34, .44]), kut('#8a5a34', [x + .34, y + .02, z], [.04, .16, .22], 0));
+  l.push(kut('#8a5f3a', [-7.7, .45, -12.65], [.8, .9, .6], .03), kut('#c9ced4', [-7.7, .95, -12.65], [.5, .1, .4], .02), sil(S_, [-7.7, 1.04, -12.65], .16, .05), top_('#5a3420', [-7.7, 1.1, -12.65], [.13, .06, .13]));
+  return birlestir(l);
+}
+function kavurmaKolu() { return birlestir([sil('#d9b25a', [0, .1, 0], .06, .24), kut('#c9ced4', [0, .08, 0], [1.4, .06, .08], 0), kut('#c9ced4', [0, .08, 0], [.08, .06, 1.1], 0), top_('#7a4a2a', [.4, .06, .3], [.12, .05, .1]), top_('#7a4a2a', [-.35, .06, -.35], [.12, .05, .1])]); }
