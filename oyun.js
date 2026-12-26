@@ -1620,7 +1620,7 @@ function kareDoku(a) { const kal = Math.max(0, Math.ceil(a.fiyat - (S().odenen[a
 function kareleriKur() {
   for (const k of O.kare) { dunya.remove(k.m); k.m.material.map.dispose(); k.m.geometry.dispose(); k.m.material.dispose(); }
   const olur = a => !a.gerek || [].concat(a.gerek).every(acik), l = ACILIMLAR[K.sube], dur_ = l.findIndex(a => a.bekle && !acik(a.id) && !olur(a));
-  O.kare = (dur_ < 0 ? l : l.slice(0, dur_)).filter(a => !acik(a.id) && olur(a) && !((a.gerek === 'yuzen' || a.gerek === 'fener') && yanasiyor(a.gerek))).slice(0, 2).map(kareYeri).map(a => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: kareDoku(a), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(a.x, .04 + yukseklik(a.x, a.z), a.z); m.renderOrder = 1; dunya.add(m); return { a, m, t: 0 }; });
+  O.kare = (dur_ < 0 ? l : l.slice(0, dur_)).filter(a => !acik(a.id) && olur(a) && !((a.gerek === 'yuzen' || a.gerek === 'fener') && yanasiyor(a.gerek))).slice(0, 2).map(kareYeri).map(a => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: kareDoku(a), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(a.x, .07 + yukseklik(a.x, a.z), a.z); m.renderOrder = 1; dunya.add(m); return { a, m, t: 0 }; });   // halıların (.043) üstünde durmalı
 }
 function kareGuncelle(k, d) {
   if (kilitli(k.a)) return;
