@@ -33,7 +33,7 @@ const ACILIMLAR = { 1: [
   { id: 'tuvalet', ad: 'Tuvalet', fiyat: 320, x: -5.9, z: 1.8, soz: 'Tuvalet açıldı! Girişi 6 ₺' },
   { id: 'usta1', ad: 'Usta al', fiyat: 420, x: -4.9, z: -3.4, soz: 'Tostlar artık ustada!' },
   { id: 'ayran', ad: 'Ayran tezgâhı', fiyat: 550, x: 0, z: -3, soz: 'Ayran çıktı! Köpüklü.' },
-  { id: 'usta2', ad: 'Ayrancı al', fiyat: 700, x: 2.3, z: -3.4, soz: 'Ayranı artık usta yapıyor!' },
+  { id: 'usta2', gerek: 'ayran', ad: 'Ayrancı al', fiyat: 700, x: 2.3, z: -3.4, soz: 'Ayranı artık usta yapıyor!' },
   { id: 'arka', ad: 'Arka salon', fiyat: 650, x: 4.6, z: -0.9, soz: 'Arka salon açıldı, dükkân derinleşti!' },
   { id: 'garson2', gerek: 'arka', ad: 'Garson al', fiyat: 800, x: 2.2, z: 0.6, soz: 'İkinci garson geldi!' },
   { id: 'arkaA', gerek: 'arka', ad: 'Masa', fiyat: 800, soz: 'Arka salona ilk masa!' },
@@ -78,7 +78,7 @@ const ACILIMLAR = { 1: [
   { id: 'kasiyer', ad: 'Kasiyer al', fiyat: 2300, x: -2.4, z: 5, soz: 'Sahil kasası da emin ellerde!' },
   { id: 'usta1', ad: 'Balıkçı al', fiyat: 3000, x: 5, z: -2.4, soz: 'Balık ekmek ustaya emanet!' },
   { id: 'limon', ad: 'Limonata', fiyat: 3800, x: -2.2, z: -2.3, soz: 'Buz gibi limonata!' },
-  { id: 'usta2', ad: 'Limonatacı', fiyat: 4700, x: -5, z: -2.4, soz: 'Limonları o sıkıyor!' },
+  { id: 'usta2', gerek: 'limon', ad: 'Limonatacı', fiyat: 4700, x: -5, z: -2.4, soz: 'Limonları o sıkıyor!' },
   { id: 'tuvalet', ad: 'Tuvalet', fiyat: 5800, x: -5.9, z: 1.8, soz: 'Sahil fiyatı: girişi 18 ₺' },
   { id: 'temizlikci', ad: 'Temizlikçi al', fiyat: 7000, x: 0, z: 1.4, soz: 'Sahilin kumunu o süpürecek!' },
   { id: 'arka', gerek: 'tuvalet', ad: 'Arka platform', fiyat: 8000, x: -6.1, z: -2, soz: 'Arka platform açıldı! Manzaralı masa %30 fazla öder' },
@@ -126,7 +126,7 @@ const ACILIMLAR = { 1: [
   { id: 'masa4', ad: 'Masa', fiyat: 13000, soz: 'Laptopçular geldi!' },
   { id: 'usta1', ad: 'Barista al', fiyat: 18000, x: -3.6, z: -2.4, soz: 'Barista kalp bile çiziyor!' },
   { id: 'kek', ad: 'Pasta vitrini', fiyat: 22000, x: 1.3, z: -1.4, soz: 'Kahvenin yanına pasta!' },
-  { id: 'usta2', ad: 'Pastacı al', fiyat: 26000, x: 3.6, z: -2.4, soz: 'Pastalar taze taze!' },
+  { id: 'usta2', gerek: 'kek', ad: 'Pastacı al', fiyat: 26000, x: 3.6, z: -2.4, soz: 'Pastalar taze taze!' },
   { id: 'tuvalet', ad: 'Tuvalet', fiyat: 30000, x: -5.9, z: 1.8, soz: 'Kafede tuvalet 30 ₺' },
   { id: 'temizlikci', ad: 'Temizlikçi al', fiyat: 34000, x: -2.2, z: 2.9, soz: 'Nuri Coffee pırıl pırıl!' },
   { id: 'salon', ad: 'Kitap salonu', fiyat: 38000, x: 6.1, z: 1.8, soz: 'Sessiz olun, çalışan var!' },
@@ -155,10 +155,12 @@ const ACILIMLAR = { 1: [
   { id: 'terasB', gerek: 'teras', ad: 'Koltuk takımı', fiyat: 38000, soz: 'Teras şenleniyor!' },
   { id: 'garson5', gerek: 'teras', ad: 'Garson al', fiyat: 70000, x: -2.2, z: 0.7, soz: 'Merdivenleri koşarak çıkıyor!' },
   { id: 'terasC', gerek: 'teras', ad: 'Koltuk takımı', fiyat: 38000, soz: 'En güzel köşe kapıldı!' },
+  { id: 'garson6', gerek: ['teras', 'garson5'], ad: 'Garson al', fiyat: 75000, x: -2.2, z: 0.7, soz: 'Altıncı garson, tepsiler havada!' },
   { id: 'terasD', gerek: 'teras', ad: 'Koltuk takımı', fiyat: 38000, soz: 'Üst teras doldu!' },
   // sol arka: kahvenin kavrulduğu oda, dört kişilik tadım masaları
   { id: 'kavurma', gerek: 'cam', ad: 'Kavurma odası', fiyat: 140000, x: -5.5, z: -9.2, soz: 'Mis gibi kahve kokusu!' },
   { id: 'tadimA', gerek: 'kavurma', ad: 'Tadım masası', fiyat: 45000, soz: 'Bu kahvede çikolata tadı var!' },
+  { id: 'garson7', gerek: ['kavurma', 'garson6'], ad: 'Garson al', fiyat: 80000, x: -2.2, z: 0.7, soz: 'Yedinci garson geldi, kahveler soğumayacak!' },
   { id: 'tadimB', gerek: 'kavurma', ad: 'Tadım masası', fiyat: 45000, soz: 'Tadım odası tamam!' },
 ], 4: [
   { id: 'masa2', ad: 'Masa', fiyat: 8000, soz: 'Bir okey masası daha!' },
@@ -168,7 +170,7 @@ const ACILIMLAR = { 1: [
   { id: 'masa4', ad: 'Masa', fiyat: 14000, soz: 'Taşlar şıkır şıkır!' },
   { id: 'kasiyer', ad: 'Kasiyer al', fiyat: 18000, x: -2.4, z: 5, soz: 'Kaybeden hesabı ona öder!' },
   { id: 'turk', ad: 'Kahve ocağı', fiyat: 22000, x: 5.2, z: -3, soz: 'Bol köpüklü Türk kahvesi!' },
-  { id: 'usta2', ad: 'Kahveci al', fiyat: 26000, x: 0.3, z: -3.5, soz: 'Köpüğü kaçırmaz!' },
+  { id: 'usta2', gerek: 'turk', ad: 'Kahveci al', fiyat: 26000, x: 0.3, z: -3.5, soz: 'Köpüğü kaçırmaz!' },
   { id: 'garson2', ad: 'Çaycı al', fiyat: 30000, x: 0, z: -1.2, soz: 'İkinci çaycı da koşuyor!' },
   { id: 'tuvalet', ad: 'Tuvalet', fiyat: 33000, x: -5.9, z: 1.8, soz: 'Kahvede tuvalet 15 ₺' },
   { id: 'temizlikci', ad: 'Temizlikçi al', fiyat: 36000, x: -2.6, z: -2.6, soz: 'Kahve hiç bu kadar temiz olmamıştı!' },
@@ -222,10 +224,10 @@ const ACILIMLAR = { 1: [
   { id: 'bakimC', gerek: 'bakim', ad: 'Bakım koltuğu', fiyat: 35000, x: 4, z: -10.6, soz: 'Üç buhar birden!' },
   // sağ arka: uzun masada manikür
   { id: 'tirnak', gerek: 'bakim', ad: 'Tırnak stüdyosu', fiyat: 110000, x: 5.6, z: -8.6, soz: 'Ojeler rafa dizildi!' },
-  { id: 'tirnakA', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 9.6, z: -8.6, soz: 'Hangi renk olsun?' },
+  { id: 'tirnakA', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 8.85, z: -8.6, soz: 'Hangi renk olsun?' },
   { id: 'usta5', gerek: 'tirnak', ad: 'Manikürcü al', fiyat: 65000, x: 8.4, z: -6.6, soz: 'Törpü elinde, hazır!' },
-  { id: 'tirnakB', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 11.1, z: -8.6, soz: 'Bir masa daha!' },
-  { id: 'tirnakC', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 12.6, z: -8.6, soz: 'Dedikodu koyulaşıyor!' },
+  { id: 'tirnakB', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 10.6, z: -8.6, soz: 'Bir masa daha!' },
+  { id: 'tirnakC', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 12.35, z: -8.6, soz: 'Dedikodu koyulaşıyor!' },
   { id: 'tirnakD', gerek: 'tirnak', ad: 'Manikür yeri', fiyat: 30000, x: 14.1, z: -8.6, soz: 'Masa boydan boya dolu!' },
   // sol arka: göbek taşı
   { id: 'hamam', gerek: 'bakim', ad: 'Hamam', fiyat: 160000, x: -5.6, z: -8.6, soz: 'Hamam kızdı, buyurun!' },
@@ -271,6 +273,11 @@ try {
   if (e.acik) { K.subeler[1].acik = e.acik; K.subeler[1].odenen = e.odenen || {}; delete K.acik; delete K.odenen; }   // tek şubeli eski kayıt
 } catch { }
 for (const [no, f] of [[1, 320], [2, 1300]]) { const s = K.subeler[no], n = (s.acik.includes('masa5') ? f : 0) + (s.odenen.masa5 || 0); s.acik = s.acik.filter(a => a !== 'masa5'); delete s.odenen.masa5; K.para += n; if (n) K.iade = (K.iade || 0) + n; }   // orta masanın yerine kasa geldi, parası iade
+// ikinci usta eskiden tezgâhından önce alınabiliyor, kayıt açılmıyordu: tezgâhı varsa sırası düzelir, yoksa parası iade
+for (const no of [1, 2, 3, 4]) {
+  const s = K.subeler[no], u = s.acik.indexOf('usta2'), y = s.acik.indexOf(TEMALAR[no].yan); if (u < 0 || (y >= 0 && y < u)) continue;
+  s.acik = s.acik.filter(a => a !== 'usta2'); if (y >= 0) s.acik.splice(s.acik.indexOf(TEMALAR[no].yan) + 1, 0, 'usta2'); else { const f = ACILIMLAR[no].find(a => a.id === 'usta2').fiyat; K.para += f; K.iadeUsta = (K.iadeUsta || 0) + f; }
+}
 // v13'ten önce masalar bölümle birlikte geliyordu: alınmış masalar yerinde kalır, yarım ödenen paketler iade edilir
 if (K.surum !== 13) {
   for (const no of [1, 2]) { const s = K.subeler[no]; for (const [a, l] of [['salon', 'AB'], ['salon2', 'C'], ['bahce', 'AB'], ['bahce2', 'CD'], ['buyuk', 'ABC'], ['buyuk2', 'DEF']]) if (s.acik.includes(a)) s.acik.push(...[...l].map(h => a.replace('2', '') + h)); s.acik = s.acik.filter(a => !/^(salon|bahce|buyuk)2$/.test(a)); for (const a of ['salon2', 'bahce2', 'buyuk2']) { K.para += s.odenen[a] || 0; delete s.odenen[a]; } }
@@ -1850,6 +1857,7 @@ function acilis() {
   kart(`<h1>Tostçu Nuri</h1><p>Tostu yap, müşteriye koştur, parayı topla. Dükkânı masa masa büyüt.</p><button id="git">${var_ ? 'Devam et' : 'Dükkânı aç'}</button>${var_ ? '<br><button class="sade" id="sil">Baştan başla</button>' : ''}`);
   $('git').onclick = () => { yatayKilit(); if (K.gun.olay && K.gun.saat < GUN.ac + 30) olayKarti(); else devam(); }; if (var_) $('sil').onclick = e => { if (e.target.dataset.emin) { K = BOS_KAYIT(); R.silindi = true; try { localStorage.nuriDukkan = JSON.stringify(K); } catch { } location.reload(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Emin misin? Her şey silinir'; } };
 }
+if (K.iadeUsta) { bildir(`Ustanın tezgâhı yoktu, ${Math.round(K.iadeUsta)} ₺ iade`, 'coins'); delete K.iadeUsta; }
 if (K.iade) { bildir(`Orta masa kalktı, ${Math.round(K.iade)} ₺ iade`, 'coins'); delete K.iade; }
 for (const no of NOLAR) { K.para += K.subeler[no].masada || 0; K.subeler[no].masada = 0; }   // masada kalan para kaybolmaz
 { const burasi = K.sube; for (const no of digerleri()) if (no === 1 || K.subeler[no].gezildi) { K.sube = no; subeKur(); O.arka = true; sakla(); } K.sube = burasi; }
