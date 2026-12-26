@@ -23,6 +23,7 @@ const SEVIYE_ODUL = s => 15 * s;                 // seviye atlayınca verilen �
 // 'seviye' yazan açılım o seviyeye gelmeden alınamaz.
 // Açılımlar sırayla gelir. Aynı anda ilk ikisi yerde görünür.
 // 'gerek' yazan açılım, o bölüm açılmadan görünmez.
+// 'bekle' yazan açılımın gerekleri tamamlanmadan ondan sonrakiler de görünmez.
 const ACILIMLAR = { 1: [
   { id: 'masa2', ad: 'Masa', fiyat: 30, x: 4.3, z: -.1, soz: 'Yeni masa geldi!' },
   { id: 'masa3', ad: 'Masa', fiyat: 60, x: -4.3, z: 3.7, soz: 'Dükkân doluyor!' },
@@ -33,25 +34,25 @@ const ACILIMLAR = { 1: [
   { id: 'usta1', ad: 'Usta al', fiyat: 420, x: -4.9, z: -3.4, soz: 'Tostlar artık ustada!' },
   { id: 'ayran', ad: 'Ayran tezgâhı', fiyat: 550, x: 0, z: -3, soz: 'Ayran çıktı! Köpüklü.' },
   { id: 'usta2', ad: 'Ayrancı al', fiyat: 700, x: 2.3, z: -3.4, soz: 'Ayranı artık usta yapıyor!' },
-  { id: 'arka', ad: 'Arka salon', fiyat: 650, x: 2.3, z: -3.4, soz: 'Arka salon açıldı, dükkân derinleşti!' },
+  { id: 'arka', ad: 'Arka salon', fiyat: 650, x: 4.6, z: -0.9, soz: 'Arka salon açıldı, dükkân derinleşti!' },
+  { id: 'garson2', gerek: 'arka', ad: 'Garson al', fiyat: 800, x: 2.2, z: 0.6, soz: 'İkinci garson geldi!' },
   { id: 'arkaA', gerek: 'arka', ad: 'Masa', fiyat: 800, soz: 'Arka salona ilk masa!' },
-  { id: 'arkaB', gerek: 'arka', ad: 'Masa', fiyat: 800, soz: 'Arka salon doluyor!' },
-  { id: 'salon', ad: 'Yan salon', fiyat: 900, x: 6.1, z: 1.8, soz: 'Duvarı yıktık, salon büyüdü!' },
-  { id: 'salonA', gerek: 'salon', ad: 'Masa', fiyat: 1000, soz: 'Yan salona ilk masa!' },
-  { id: 'garson2', ad: 'Garson al', fiyat: 1000, x: 2.2, z: 0.6, soz: 'İkinci garson geldi!' },
-  { id: 'salonB', gerek: 'salon', ad: 'Masa', fiyat: 1000, soz: 'Yan salon doluyor!' },
-  { id: 'salonC', gerek: 'salon', ad: 'Masa', fiyat: 1000, soz: 'Yan salon tamam!' },
-  { id: 'arkaC', gerek: 'arka', ad: 'Masa', fiyat: 1200, soz: 'Arkada bir masa daha!' },
+  { id: 'arkaB', gerek: 'arka', ad: 'Masa', fiyat: 900, soz: 'Arka salon doluyor!' },
+  { id: 'arkaC', gerek: 'arka', ad: 'Masa', fiyat: 1000, soz: 'Arkada bir masa daha!' },
+  { id: 'arkaD', gerek: 'arka', ad: 'Masa', fiyat: 1100, soz: 'Arkada yer kalmıyor!' },
+  { id: 'arkaE', gerek: 'arka', ad: 'Masa', fiyat: 1200, soz: 'Arka salon tamam!' },
+  { id: 'salon', gerek: ['arkaA', 'arkaB', 'arkaC', 'arkaD', 'arkaE'], bekle: true, ad: 'Yan salon', fiyat: 1300, x: 6.1, z: 1.8, soz: 'Duvarı yıktık, salon büyüdü!' },
+  { id: 'salonA', gerek: 'salon', ad: 'Masa', fiyat: 1500, soz: 'Yan salona ilk masa!' },
+  { id: 'salonB', gerek: 'salon', ad: 'Masa', fiyat: 1600, soz: 'Yan salon doluyor!' },
+  { id: 'salonC', gerek: 'salon', ad: 'Masa', fiyat: 1700, soz: 'Yan salon tamam!' },
   { id: 'sube', ad: 'Sahil dükkânı', seviye: 10, fiyat: 2500, x: 3.4, z: 13.4, soz: 'Balık Ekmek Nuri açıldı! Haritaya bak.' },
   { id: 'temizlikci', ad: 'Temizlikçi al', fiyat: 1700, x: 2.3, z: -3.4, soz: 'Temizlikçi geldi, yerler pırıl pırıl!' },
   { id: 'bahce', ad: 'Bahçe', fiyat: 2000, x: 0, z: 4.9, soz: 'Bahçe açıldı. Bunlar... penguen mi?' },
+  { id: 'garson3', ad: 'Garson al', fiyat: 2800, x: 2.2, z: 0.6, soz: 'Üçüncü garson da geldi, rahatladık!' },
   { id: 'bahceA', gerek: 'bahce', ad: 'Masa', fiyat: 2000, soz: 'Bahçede ilk masa!' },
   { id: 'bahceB', gerek: 'bahce', ad: 'Masa', fiyat: 2000, soz: 'Ağaç gölgesi, tost, ayran!' },
-  { id: 'garson3', ad: 'Garson al', fiyat: 2800, x: 2.2, z: 0.6, soz: 'Üçüncü garson da geldi, rahatladık!' },
   { id: 'bahceC', gerek: 'bahce', ad: 'Masa', fiyat: 2000, soz: 'Bahçe kalabalıklaşıyor!' },
   { id: 'bahceD', gerek: 'bahce', ad: 'Masa', fiyat: 2000, soz: 'Bahçe mahallenin gözdesi oldu!' },
-  { id: 'arkaD', gerek: 'arka', ad: 'Masa', fiyat: 2500, soz: 'Arkada yer kalmıyor!' },
-  { id: 'arkaE', gerek: 'arka', ad: 'Masa', fiyat: 2500, soz: 'Arka salon tamam!' },
   { id: 'garson4', ad: 'Garson al', fiyat: 4000, x: 2.2, z: 0.6, soz: 'Dördüncü garson, kadro tamam!' },
   { id: 'paket', ad: 'Paket servis', seviye: 10, fiyat: 4800, x: -3.4, z: 13.4, soz: 'Kurye geldi! Telefon susmayacak.' },
   { id: 'buyuk', gerek: 'salon', ad: 'Büyük salon', fiyat: 10000, x: 13, z: -3.7, soz: 'Büyük salon açıldı, düğün bile yaparız!' },
@@ -1611,7 +1612,8 @@ function kareDoku(a) { const kal = Math.max(0, Math.ceil(a.fiyat - (S().odenen[a
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; const s = a.ad.split(' '); let b = 50; x.font = YAZI(b); while (Math.max(...s.map(p => x.measureText(p).width)) > 205) x.font = YAZI(b -= 3); s.forEach((p, i) => x.fillText(p, 128, (s.length > 1 ? 66 : 90) + i * 52)); x.fillStyle = '#ffe066'; x.font = YAZI(kilitli(a) ? 42 : 54); x.fillText(kilitli(a) ? 'Seviye ' + a.seviye : kal + ' ₺', 128, 190); }); }
 function kareleriKur() {
   for (const k of O.kare) { dunya.remove(k.m); k.m.material.map.dispose(); k.m.geometry.dispose(); k.m.material.dispose(); }
-  O.kare = ACILIMLAR[K.sube].filter(a => !acik(a.id) && (!a.gerek || [].concat(a.gerek).every(acik)) && !((a.gerek === 'yuzen' || a.gerek === 'fener') && yanasiyor(a.gerek))).slice(0, 2).map(kareYeri).map(a => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: kareDoku(a), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(a.x, .04 + yukseklik(a.x, a.z), a.z); m.renderOrder = 1; dunya.add(m); return { a, m, t: 0 }; });
+  const olur = a => !a.gerek || [].concat(a.gerek).every(acik), l = ACILIMLAR[K.sube], dur_ = l.findIndex(a => a.bekle && !acik(a.id) && !olur(a));
+  O.kare = (dur_ < 0 ? l : l.slice(0, dur_)).filter(a => !acik(a.id) && olur(a) && !((a.gerek === 'yuzen' || a.gerek === 'fener') && yanasiyor(a.gerek))).slice(0, 2).map(kareYeri).map(a => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: kareDoku(a), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(a.x, .04 + yukseklik(a.x, a.z), a.z); m.renderOrder = 1; dunya.add(m); return { a, m, t: 0 }; });
 }
 function kareGuncelle(k, d) {
   if (kilitli(k.a)) return;
